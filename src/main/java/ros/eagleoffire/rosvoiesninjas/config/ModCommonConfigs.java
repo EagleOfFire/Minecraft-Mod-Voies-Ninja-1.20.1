@@ -26,7 +26,7 @@ public class ModCommonConfigs {
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
     /** Comment of every value that the specification does not give. */
-    private static final String TO_BALANCE = "ABSENT DU CAHIER DES CHARGES, valeur par défaut à équilibrer : ";
+    static final String TO_BALANCE = "ABSENT DU CAHIER DES CHARGES, valeur par défaut à équilibrer : ";
     private static final String SPELL = "sort_magicspells : laisser vide pour l'effet du mod. Sinon, nom interne du sort MagicSpells lancé à la place, ";
     private static final String SPELL_AT = SPELL + "à l'endroit du sceau : il faut un sort qui vise un lieu.";
     private static final String SPELL_AS = SPELL + "par le joueur.";
@@ -63,6 +63,9 @@ public class ModCommonConfigs {
     public static final Map<SceauRank, Chakra> CHAKRA;
     public static final Map<SceauRank, Barriere> BARRIERE;
 
+    public static final InfiltrationConfig INFILTRATION;
+    public static final SensorielConfig SENSORIEL;
+
     public record Mine(DoubleValue triggerSize, DoubleValue blastSize, DoubleValue hearts, IntValue seconds,
                        BooleanValue slowness, ConfigValue<String> spell) { }
 
@@ -83,7 +86,7 @@ public class ModCommonConfigs {
         BUILDER.pop();
 
         BUILDER.comment("Commandes lancées par la console pour appeler MagicSpells (syntaxe de la version 4.0-Beta-14).",
-                        "Elles servent au sceau de stockage de chakra, et aux effets dont sort_magicspells est rempli.",
+                        "Elles servent au sceau de stockage de chakra, et aux effets et techniques dont sort_magicspells est rempli.",
                         "Sans MagicSpells sur le serveur, c'est l'effet du mod qui est joué.")
                 .push("magicspells");
         CAST_AS_COMMAND = BUILDER.comment("Sort lancé par un joueur. Remplacés : %joueur%, %sort%.")
@@ -184,6 +187,9 @@ public class ModCommonConfigs {
                 spell()));
         BUILDER.pop();
         BUILDER.pop();
+
+        INFILTRATION = new InfiltrationConfig(BUILDER);
+        SENSORIEL = new SensorielConfig(BUILDER);
     }
 
     public static final ForgeConfigSpec SPEC = BUILDER.build();

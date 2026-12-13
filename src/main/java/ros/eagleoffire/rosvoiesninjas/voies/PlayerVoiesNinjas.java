@@ -10,7 +10,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.AutoRegisterCapability;
 import ros.eagleoffire.rosvoiesninjas.client.ClientVoiesNinjasData;
 import ros.eagleoffire.rosvoiesninjas.config.ModCommonConfigs;
+import ros.eagleoffire.rosvoiesninjas.infiltration.Infiltration;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauType;
+import ros.eagleoffire.rosvoiesninjas.sensoriel.Sensoriel;
+import ros.eagleoffire.rosvoiesninjas.sensoriel.SensorielData;
+import ros.eagleoffire.rosvoiesninjas.technique.Technique;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -20,13 +24,22 @@ import java.util.Set;
 
 /**
  * The points of a player: those they can still spend, and those invested in each path, worth one level each.
- * It also holds the types of seals they chose. The server has the real values, the client gets a copy for the menus.
+ * It also holds what they chose in these paths, and what they have under way.
+ * The server has the real values, the client gets a copy of what the menus need.
  */
 @AutoRegisterCapability
 public class PlayerVoiesNinjas {
     private int availablePoints;
     private final Map<VoieNinja, Integer> levels = new EnumMap<>(VoieNinja.class);
     private final Set<SceauType> chosenSceaux = EnumSet.noneOf(SceauType.class);
+    private final SensorielData sensorielData = new SensorielData();
+    /** When each technique is ready again, in milliseconds since 1970: the cooldowns go on while the player is away. */
+    private final Map<Technique, Long> readyAt = new EnumMap<>(Technique.class);
+    private boolean camouflageOn = true;
+
+    /** Not saved: what the player has under way. */
+    private final Infiltration infiltration = new Infiltration();
+    private final Sensoriel sensoriel = new Sensoriel();
 
     /** The points of a player. On the client, only those of the local player are known. */
     public static PlayerVoiesNinjas of(Player player) {
@@ -65,6 +78,7 @@ public class PlayerVoiesNinjas {
         if (getTotalPoints() - getLevel(voie) + level > maxTotalPoints()) return false;
         levels.put(voie, level);
         if (voie == VoieNinja.FUINJUTSU && level == 0) chosenSceaux.clear();
+        if (voie == VoieNinja.SENSORIEL) sensorielData.forgetChoicesAbove(level);
         return true;
     }
 
@@ -93,10 +107,46 @@ public class PlayerVoiesNinjas {
         chosenSceaux.clear();
     }
 
+    public SensorielData getSensorielData() {
+        return sensorielData;
+    }
+
+    public Infiltration getInfiltration() {
+        return infiltration;
+    }
+
+    public Sensoriel getSensoriel() {
+        return sensoriel;
+    }
+
+    /** Whether the player hides when they stay crouched. */
+    public boolean isCamouflageOn() {
+        return camouflageOn;
+    }
+
+    public void setCamouflageOn(boolean camouflageOn) {
+        this.camouflageOn = camouflageOn;
+    }
+
+    /** Time before the technique is ready, 0 if it is. */
+    public long cooldownMillis(Technique technique) {
+        return Math.max(0, readyAt.getOrDefault(technique, 0L) - System.currentTimeMillis());
+    }
+
+    public void startCooldown(Technique technique, int seconds) {
+        readyAt.put(technique, System.currentTimeMillis() + seconds * 1000L);
+    }
+
+    public void endCooldowns() {
+        readyAt.clear();
+    }
+
+    /** Takes back the points and everything chosen with them. The player keeps the names they gave as a sensor. */
     public void reset() {
         availablePoints = 0;
         levels.clear();
         chosenSceaux.clear();
+        sensorielData.forgetChoicesAbove(0);
     }
 
     public void copyFrom(PlayerVoiesNinjas source) {
@@ -104,6 +154,9 @@ public class PlayerVoiesNinjas {
         availablePoints = source.availablePoints;
         levels.putAll(source.levels);
         chosenSceaux.addAll(source.chosenSceaux);
+        sensorielData.copyFrom(source.sensorielData);
+        readyAt.putAll(source.readyAt);
+        camouflageOn = source.camouflageOn;
     }
 
     public CompoundTag saveNBTData() {
@@ -115,6 +168,11 @@ public class PlayerVoiesNinjas {
         ListTag sceaux = new ListTag();
         chosenSceaux.forEach(type -> sceaux.add(StringTag.valueOf(type.getId())));
         tag.put("sceaux", sceaux);
+        tag.put("sensoriel_donnees", sensorielData.save());
+        CompoundTag cooldowns = new CompoundTag();
+        readyAt.forEach((technique, millis) -> cooldowns.putLong(technique.getId(), millis));
+        tag.put("recharges", cooldowns);
+        tag.putBoolean("camouflage_coupe", !camouflageOn);
         return tag;
     }
 
@@ -127,14 +185,21 @@ public class PlayerVoiesNinjas {
         for (SceauType type : SceauType.values()) {
             if (sceaux.contains(StringTag.valueOf(type.getId()))) chosenSceaux.add(type);
         }
+        sensorielData.load(tag.getCompound("sensoriel_donnees"));
+        CompoundTag cooldowns = tag.getCompound("recharges");
+        for (Technique technique : Technique.values()) {
+            if (cooldowns.contains(technique.getId())) readyAt.put(technique, cooldowns.getLong(technique.getId()));
+        }
+        camouflageOn = !tag.getBoolean("camouflage_coupe");
     }
 
-    /** Only the points: the menus get the seals from SceauRules, see VoiesNinjasDataSyncS2CPacket. */
+    /** Only the points and the sensory choices: the menus get the rest from the rules, see VoiesNinjasDataSyncS2CPacket. */
     public void write(FriendlyByteBuf buf) {
         buf.writeVarInt(availablePoints);
         for (VoieNinja voie : VoieNinja.values()) {
             buf.writeVarInt(getLevel(voie));
         }
+        sensorielData.write(buf);
     }
 
     public static PlayerVoiesNinjas read(FriendlyByteBuf buf) {
@@ -143,6 +208,7 @@ public class PlayerVoiesNinjas {
         for (VoieNinja voie : VoieNinja.values()) {
             voies.levels.put(voie, buf.readVarInt());
         }
+        voies.sensorielData.read(buf);
         return voies;
     }
 }

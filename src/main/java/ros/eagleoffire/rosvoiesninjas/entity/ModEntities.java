@@ -11,6 +11,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
+import ros.eagleoffire.rosvoiesninjas.entity.custom.MarqueEntity;
 import ros.eagleoffire.rosvoiesninjas.entity.custom.NuageFumigeneEntity;
 import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauDessinEntity;
 import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauEntity;
@@ -38,6 +39,9 @@ public class ModEntities {
 
     public static final RegistryObject<EntityType<SceauDessinEntity>> SCEAU_DESSIN = register("sceau_dessin", SceauDessinEntity::new, 1F);
     public static final RegistryObject<EntityType<NuageFumigeneEntity>> NUAGE_FUMIGENE = register("nuage_fumigene", NuageFumigeneEntity::new, 0.5F);
+
+    public static final RegistryObject<EntityType<MarqueEntity>> MARQUE = ENTITY_TYPES.register("marque", () ->
+            EntityType.Builder.<MarqueEntity>of(MarqueEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).noSave().clientTrackingRange(4).build("marque"));
 
     /** None of these entities moves: their position is only sent once. */
     private static <T extends Entity> RegistryObject<EntityType<T>> register(

@@ -5,10 +5,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -21,8 +24,9 @@ import ros.eagleoffire.rosvoiesninjas.commands.VoiesNinjasCommand;
 import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauExplosifEntity;
 import ros.eagleoffire.rosvoiesninjas.items.SceauItem;
 import ros.eagleoffire.rosvoiesninjas.networking.ModMessages;
-import ros.eagleoffire.rosvoiesninjas.networking.packet.VoiesNinjasDataSyncS2CPacket;
+import ros.eagleoffire.rosvoiesninjas.networking.packet.HiddenPlayerS2CPacket;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauRules;
+import ros.eagleoffire.rosvoiesninjas.voies.PlayerVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.voies.PlayerVoiesNinjasProvider;
 
 @Mod.EventBusSubscriber(modid = ROSVoiesNinjas.MODID)
@@ -50,12 +54,46 @@ public class ModEvents {
         original.invalidateCaps();
     }
 
-    /** Checked every second. */
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player && player.tickCount % 20 == 0) {
-            SceauRules.dropExtra(player);
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
+        if (player.tickCount % 20 == 0) SceauRules.dropExtra(player);
+
+        PlayerVoiesNinjas voies = PlayerVoiesNinjas.of(player);
+        voies.getInfiltration().tick(player, voies);
+        voies.getSensoriel().tick(player);
+    }
+
+    /** Somebody comes into view: their new neighbour has to know if a technique hides them. */
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer viewer) {
+            boolean hidden = PlayerVoiesNinjas.of(target).getInfiltration().isHidden();
+            ModMessages.sendToPlayer(new HiddenPlayerS2CPacket(target.getUUID(), hidden), viewer);
         }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) PlayerVoiesNinjas.of(player).getInfiltration().onLogout(player);
+    }
+
+    /** Both the one who is hurt and the one who strikes, by hand or with a projectile, can become visible again. */
+    @SubscribeEvent
+    public static void onDamage(LivingDamageEvent event) {
+        if (event.getAmount() <= 0) return;
+        if (event.getEntity() instanceof ServerPlayer player) PlayerVoiesNinjas.of(player).getInfiltration().onDamage(player);
+
+        Entity striker = event.getSource().getEntity();
+        Entity weapon = event.getSource().getDirectEntity();
+        if (striker instanceof ServerPlayer player && (weapon == striker || weapon instanceof Projectile)) {
+            PlayerVoiesNinjas.of(player).getInfiltration().onAttack(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onJump(LivingEvent.LivingJumpEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) PlayerVoiesNinjas.of(player).getInfiltration().onJump(player);
     }
 
     @SubscribeEvent
@@ -92,8 +130,7 @@ public class ModEvents {
     @SubscribeEvent
     public static void onPlayerJoinWorld(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            player.getCapability(PlayerVoiesNinjasProvider.PLAYER_VOIES_NINJAS).ifPresent(voies ->
-                    ModMessages.sendToPlayer(new VoiesNinjasDataSyncS2CPacket(voies), player));
+            ModMessages.sync(player);
         }
     }
 }

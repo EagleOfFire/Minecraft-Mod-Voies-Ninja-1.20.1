@@ -4,6 +4,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.client.ClientVoiesNinjasData;
+import ros.eagleoffire.rosvoiesninjas.networking.ModMessages;
+import ros.eagleoffire.rosvoiesninjas.networking.packet.ChooseSceauC2SPacket;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauType;
 import ros.eagleoffire.rosvoiesninjas.voies.VoieNinja;
 
@@ -52,7 +54,8 @@ public class FuinjutsuScreen extends FullScreenMenu {
         if (ClientVoiesNinjasData.getCreatableSceaux().contains(type)) {
             this.minecraft.setScreen(new SceauScreen(type));
         } else if (ClientVoiesNinjasData.getSceauChoicesLeft() > 0) {
-            this.minecraft.setScreen(new ChooseSceauScreen(this, type));
+            this.minecraft.setScreen(new ConfirmChoiceScreen(this, type.getDisplayName(),
+                    () -> ModMessages.sendToServer(new ChooseSceauC2SPacket(type))));
         }
     }
 }

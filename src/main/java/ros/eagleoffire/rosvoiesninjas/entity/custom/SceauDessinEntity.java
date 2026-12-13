@@ -27,6 +27,7 @@ import ros.eagleoffire.rosvoiesninjas.networking.packet.OpenDrawingS2CPacket;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauRank;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauRules;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauType;
+import ros.eagleoffire.rosvoiesninjas.utils.Messages;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -56,14 +57,14 @@ public class SceauDessinEntity extends AbstractSceauEntity {
         // The menu does not offer these cases.
         if (player.isSpectator() || !SceauRules.canCreate(player, type, rank)) return;
         if (!SceauRules.canCarryMore(player)) {
-            SceauRules.say(player, "sceau_limit", ModCommonConfigs.MAX_CARRIED.get());
+            Messages.say(player, "sceau_limit", ModCommonConfigs.MAX_CARRIED.get());
             return;
         }
 
         HitResult hit = player.pick(ModCommonConfigs.DRAWING_DISTANCE.get(), 1.0F, false);
         SceauDessinEntity sceau = ModEntities.SCEAU_DESSIN.get().create(player.level());
         if (sceau == null || hit.getType() != HitResult.Type.BLOCK || !(hit instanceof BlockHitResult block)) {
-            SceauRules.say(player, "no_block");
+            Messages.say(player, "no_block");
             return;
         }
         BlockPos pos = block.getBlockPos().relative(block.getDirection());
@@ -72,7 +73,7 @@ public class SceauDessinEntity extends AbstractSceauEntity {
         sceau.setOwner(player);
         sceau.placeAt(pos, block.getDirection());
         if (!player.mayUseItemAt(pos, block.getDirection(), ItemStack.EMPTY) || !sceau.survives()) {
-            SceauRules.say(player, "no_room");
+            Messages.say(player, "no_room");
             return;
         }
         player.level().addFreshEntity(sceau);
@@ -157,7 +158,7 @@ public class SceauDessinEntity extends AbstractSceauEntity {
             if (SceauRules.isFuin(player)) {
                 this.join(serverPlayer);
             } else {
-                SceauRules.say(serverPlayer, "not_fuin");
+                Messages.say(serverPlayer, "not_fuin");
             }
         }
         return InteractionResult.sidedSuccess(this.level().isClientSide);

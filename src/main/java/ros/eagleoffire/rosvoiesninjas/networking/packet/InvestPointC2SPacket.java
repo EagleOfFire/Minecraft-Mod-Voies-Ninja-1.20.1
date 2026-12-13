@@ -4,6 +4,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 import ros.eagleoffire.rosvoiesninjas.networking.ModMessages;
+import ros.eagleoffire.rosvoiesninjas.utils.Messages;
 import ros.eagleoffire.rosvoiesninjas.voies.PlayerVoiesNinjasProvider;
 import ros.eagleoffire.rosvoiesninjas.voies.VoieNinja;
 
@@ -31,7 +32,8 @@ public class InvestPointC2SPacket {
 
         player.getCapability(PlayerVoiesNinjasProvider.PLAYER_VOIES_NINJAS).ifPresent(voies -> {
             voies.invest(voie);
-            ModMessages.sendToPlayer(new VoiesNinjasDataSyncS2CPacket(voies), player);
+            if (voies.getSensorielData().nextChoice(voies.getLevel(VoieNinja.SENSORIEL)) > 0) Messages.say(player, "technique_to_choose");
+            ModMessages.sync(player);
         });
     }
 }

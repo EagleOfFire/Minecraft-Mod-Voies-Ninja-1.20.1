@@ -24,6 +24,7 @@ import ros.eagleoffire.rosvoiesninjas.sceau.SceauEffects;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauRank;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauRules;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauType;
+import ros.eagleoffire.rosvoiesninjas.utils.Messages;
 
 import java.util.List;
 
@@ -98,7 +99,7 @@ public class SceauItem extends Item {
         }
         if (player != null && !SceauRules.canUse(player, type, rank)) {
             if (player instanceof ServerPlayer serverPlayer) {
-                SceauRules.say(serverPlayer, "sceau_level", SceauRules.requiredLevel(type, rank));
+                Messages.say(serverPlayer, "sceau_level", SceauRules.requiredLevel(type, rank));
             }
             return InteractionResult.FAIL;
         }

@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -22,14 +22,14 @@ import ros.eagleoffire.rosvoiesninjas.screen.SceauTimerScreen;
 @Mod.EventBusSubscriber(modid = ROSVoiesNinjas.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class ClientForgeHandler {
     @SubscribeEvent
-    public static void onKeyInput(InputEvent.Key event) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (Keybindings.INSTANCE.OpenVoiesNinjasScreen.consumeClick() && minecraft.player != null) {
-            ClientHooks.openVoiesNinjas();
-        }
-        if (Keybindings.INSTANCE.OpenFuinjutsuScreen.consumeClick() && minecraft.player != null) {
-            ClientHooks.openFuinjutsu();
-        }
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || Minecraft.getInstance().player == null) return;
+        if (Keybindings.INSTANCE.OpenVoiesNinjasScreen.consumeClick()) ClientHooks.openVoiesNinjas();
+        if (Keybindings.INSTANCE.OpenFuinjutsuScreen.consumeClick()) ClientHooks.openFuinjutsu();
+        if (Keybindings.INSTANCE.OpenTechniquesScreen.consumeClick()) ClientHooks.openTechniques();
+        Keybindings.INSTANCE.Techniques.forEach((technique, key) -> {
+            if (key.consumeClick()) ClientHooks.useTechnique(technique);
+        });
     }
 
     @SubscribeEvent

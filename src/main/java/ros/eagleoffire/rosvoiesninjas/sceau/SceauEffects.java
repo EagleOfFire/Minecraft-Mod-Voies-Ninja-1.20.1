@@ -13,6 +13,7 @@ import ros.eagleoffire.rosvoiesninjas.config.ModCommonConfigs;
 import ros.eagleoffire.rosvoiesninjas.entity.custom.NuageFumigeneEntity;
 import ros.eagleoffire.rosvoiesninjas.items.SceauItem;
 import ros.eagleoffire.rosvoiesninjas.magicspells.MagicSpellsCommands;
+import ros.eagleoffire.rosvoiesninjas.utils.Messages;
 
 /** What the seals do when they are used in hand, instead of being stuck on a block. */
 public class SceauEffects {
@@ -21,7 +22,7 @@ public class SceauEffects {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isSpectator() || !(stack.getItem() instanceof SceauItem sceau)) return;
         if (!SceauRules.canUse(player, sceau.getType(), sceau.getRank())) {
-            SceauRules.say(player, "sceau_level", SceauRules.requiredLevel(sceau.getType(), sceau.getRank()));
+            Messages.say(player, "sceau_level", SceauRules.requiredLevel(sceau.getType(), sceau.getRank()));
             return;
         }
 
@@ -38,7 +39,7 @@ public class SceauEffects {
     private static boolean chakra(ServerPlayer player, SceauRank rank) {
         ModCommonConfigs.Chakra config = ModCommonConfigs.CHAKRA.get(rank);
         if (!MagicSpellsCommands.castAs(player, config.spell().get()) && !MagicSpellsCommands.addChakra(player, config.amount().get())) {
-            SceauRules.say(player, "no_magicspells");
+            Messages.say(player, "no_magicspells");
             return false;
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 1.4F);

@@ -19,6 +19,8 @@ public class ClientModHandler {
     public static void registerKeys(RegisterKeyMappingsEvent event){
         event.register(Keybindings.INSTANCE.OpenVoiesNinjasScreen);
         event.register(Keybindings.INSTANCE.OpenFuinjutsuScreen);
+        event.register(Keybindings.INSTANCE.OpenTechniquesScreen);
+        Keybindings.INSTANCE.Techniques.values().forEach(event::register);
     }
 
     /** Without a renderer, an entity crashes the client as soon as it comes into view. */
@@ -34,5 +36,6 @@ public class ClientModHandler {
         event.registerEntityRenderer(ModEntities.SCEAU_DESSIN.get(), context -> new SceauRenderer<>(context, sceau ->
                 SceauRenderer.texture(sceau.getSceauType(), (int) (sceau.getProgress() * (sceau.getRank().getLevel() + 1)))));
         event.registerEntityRenderer(ModEntities.NUAGE_FUMIGENE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.MARQUE.get(), NoopRenderer::new);
     }
 }

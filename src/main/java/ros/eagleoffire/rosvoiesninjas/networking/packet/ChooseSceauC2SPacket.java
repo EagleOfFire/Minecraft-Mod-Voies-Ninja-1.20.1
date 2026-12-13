@@ -34,7 +34,7 @@ public class ChooseSceauC2SPacket {
             if (SceauRules.choicesLeft(voies) > 0 && !SceauRules.creatableTypes(voies).contains(type)) {
                 voies.chooseSceau(type);
             }
-            ModMessages.sendToPlayer(new VoiesNinjasDataSyncS2CPacket(voies), player);
+            ModMessages.sync(player);
         });
     }
 }

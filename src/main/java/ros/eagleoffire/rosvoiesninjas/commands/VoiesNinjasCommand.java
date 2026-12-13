@@ -17,11 +17,13 @@ import net.minecraft.server.level.ServerPlayer;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.config.ModCommonConfigs;
 import ros.eagleoffire.rosvoiesninjas.networking.ModMessages;
-import ros.eagleoffire.rosvoiesninjas.networking.packet.VoiesNinjasDataSyncS2CPacket;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauType;
+import ros.eagleoffire.rosvoiesninjas.sensoriel.Branche;
 import ros.eagleoffire.rosvoiesninjas.voies.PlayerVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.voies.PlayerVoiesNinjasProvider;
 import ros.eagleoffire.rosvoiesninjas.voies.VoieNinja;
+
+import java.util.List;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
 import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
@@ -33,6 +35,8 @@ import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
  *   <li>points add|remove &lt;player&gt; &lt;amount&gt;: points left to spend</li>
  *   <li>voie &lt;player&gt; &lt;path&gt; &lt;level&gt;: level of a path, one per invested point</li>
  *   <li>sceaux reset &lt;player&gt;: lets the player choose their types of seals again</li>
+ *   <li>sensoriel reset &lt;player&gt;: lets the player choose their sensory techniques again</li>
+ *   <li>recharge &lt;player&gt;: ends the cooldowns of their techniques</li>
  *   <li>reset &lt;player&gt;</li>
  *   <li>reload: reads the config file again</li>
  * </ul>
@@ -78,6 +82,17 @@ public class VoiesNinjasCommand {
                                     voies.forgetSceaux();
                                     return true;
                                 })))))
+                .then(Commands.literal("sensoriel")
+                        .then(Commands.literal("reset")
+                                .then(player().executes(context -> change(context, (voies, c) -> {
+                                    voies.getSensorielData().forgetChoicesAbove(0);
+                                    return true;
+                                })))))
+                .then(Commands.literal("recharge")
+                        .then(player().executes(context -> change(context, (voies, c) -> {
+                            voies.endCooldowns();
+                            return true;
+                        }))))
                 .then(Commands.literal("reset")
                         .then(player().executes(context -> change(context, (voies, c) -> {
                             voies.reset();
@@ -120,7 +135,7 @@ public class VoiesNinjasCommand {
                     .append("\n").append(describe(player, voies)));
             return 0;
         }
-        ModMessages.sendToPlayer(new VoiesNinjasDataSyncS2CPacket(voies), player);
+        ModMessages.sync(player);
         Component description = describe(player, voies);
         context.getSource().sendSuccess(() -> description, true);
         return 1;
@@ -143,6 +158,11 @@ public class VoiesNinjasCommand {
         if (!voies.getChosenSceaux().isEmpty()) {
             Component sceaux = ComponentUtils.formatList(voies.getChosenSceaux(), SceauType::getDisplayName);
             text.append("\n").append(Component.translatable(KEY + "sceaux", sceaux));
+        }
+        List<Component> techniques = Branche.CHOICE_LEVELS.stream().filter(level -> voies.getSensorielData().getBranche(level) != null)
+                .map(level -> voies.getSensorielData().getBranche(level).techniqueAt(level)).toList();
+        if (!techniques.isEmpty()) {
+            text.append("\n").append(Component.translatable(KEY + "sensoriel", ComponentUtils.formatList(techniques, technique -> technique)));
         }
         return text;
     }

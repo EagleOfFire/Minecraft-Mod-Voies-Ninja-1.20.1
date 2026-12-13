@@ -1,13 +1,12 @@
 package ros.eagleoffire.rosvoiesninjas.sceau;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.config.ModCommonConfigs;
 import ros.eagleoffire.rosvoiesninjas.items.SceauItem;
+import ros.eagleoffire.rosvoiesninjas.utils.Messages;
 import ros.eagleoffire.rosvoiesninjas.voies.PlayerVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.voies.VoieNinja;
 
@@ -83,11 +82,6 @@ public class SceauRules {
                 player.drop(dropped, false);
             }
         }
-        say(player, "sceau_limit", ModCommonConfigs.MAX_CARRIED.get());
-    }
-
-    /** Shows message.rosvoiesninjas.{@code key} above the hotbar. */
-    public static void say(ServerPlayer player, String key, Object... args) {
-        player.displayClientMessage(Component.translatable("message." + ROSVoiesNinjas.MODID + "." + key, args), true);
+        Messages.say(player, "sceau_limit", ModCommonConfigs.MAX_CARRIED.get());
     }
 }

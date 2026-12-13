@@ -9,7 +9,6 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.networking.packet.*;
-import ros.eagleoffire.rosvoiesninjas.voies.PlayerVoiesNinjas;
 
 public class ModMessages {
     private static SimpleChannel INSTANCE;
@@ -74,6 +73,42 @@ public class ModMessages {
                 .encoder(OpenDrawingS2CPacket::toBytes)
                 .consumerMainThread(OpenDrawingS2CPacket::handle)
                 .add();
+
+        INSTANCE.messageBuilder(UseTechniqueC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(UseTechniqueC2SPacket::new)
+                .encoder(UseTechniqueC2SPacket::toBytes)
+                .consumerMainThread(UseTechniqueC2SPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(ChooseBrancheC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(ChooseBrancheC2SPacket::new)
+                .encoder(ChooseBrancheC2SPacket::toBytes)
+                .consumerMainThread(ChooseBrancheC2SPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(NameSignatureC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(NameSignatureC2SPacket::new)
+                .encoder(NameSignatureC2SPacket::toBytes)
+                .consumerMainThread(NameSignatureC2SPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(HiddenPlayerS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(HiddenPlayerS2CPacket::new)
+                .encoder(HiddenPlayerS2CPacket::toBytes)
+                .consumerMainThread(HiddenPlayerS2CPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(SensedPlayersS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(SensedPlayersS2CPacket::new)
+                .encoder(SensedPlayersS2CPacket::toBytes)
+                .consumerMainThread(SensedPlayersS2CPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(WaveS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(WaveS2CPacket::new)
+                .encoder(WaveS2CPacket::toBytes)
+                .consumerMainThread(WaveS2CPacket::handle)
+                .add();
     }
 
     public static <MSG> void sendToServer(MSG message) {
@@ -84,10 +119,19 @@ public class ModMessages {
             INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), message);
     }
 
-    /** Sends every player their own data again, after a change of the config. */
+    /** Sends to those who can see the player, and to the player. */
+    public static <MSG> void sendToTrackers(MSG message, ServerPlayer player) {
+        INSTANCE.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), message);
+    }
+
+    /** Sends a player what their menus need. */
+    public static void sync(ServerPlayer player) {
+        sendToPlayer(new VoiesNinjasDataSyncS2CPacket(player), player);
+    }
+
+    /** After a change of the config. */
     public static void syncEverybody(MinecraftServer server) {
-        server.getPlayerList().getPlayers().forEach(player ->
-                sendToPlayer(new VoiesNinjasDataSyncS2CPacket(PlayerVoiesNinjas.of(player)), player));
+        server.getPlayerList().getPlayers().forEach(ModMessages::sync);
     }
 
     public static <MSG> void sendToClients(MSG message) {

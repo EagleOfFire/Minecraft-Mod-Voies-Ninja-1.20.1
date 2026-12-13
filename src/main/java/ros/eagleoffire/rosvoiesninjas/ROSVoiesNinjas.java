@@ -14,6 +14,7 @@ import ros.eagleoffire.rosvoiesninjas.config.ModCommonConfigs;
 import ros.eagleoffire.rosvoiesninjas.entity.ModEntities;
 import ros.eagleoffire.rosvoiesninjas.items.ModCreativeModTabs;
 import ros.eagleoffire.rosvoiesninjas.items.ModItems;
+import ros.eagleoffire.rosvoiesninjas.magicspells.SpellCastListener;
 import ros.eagleoffire.rosvoiesninjas.networking.ModMessages;
 
 // The value here should match an entry in the META-INF/mods.toml file
@@ -38,6 +39,7 @@ public class ROSVoiesNinjas {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(ModMessages::register);
+        event.enqueueWork(SpellCastListener::register);
     }
 
     /** Forge noticed that the file changed while the server runs: the menus of the players follow. */
