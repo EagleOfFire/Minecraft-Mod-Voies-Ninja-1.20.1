@@ -2,6 +2,7 @@ package ros.eagleoffire.rosvoiesninjas.entity;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.Level;
@@ -10,8 +11,12 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
+import ros.eagleoffire.rosvoiesninjas.entity.custom.NuageFumigeneEntity;
+import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauDessinEntity;
 import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauEntity;
 import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauExplosifEntity;
+import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauFumigeneEntity;
+import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauMineEntity;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauRank;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauType;
 
@@ -25,18 +30,29 @@ public class ModEntities {
     static {
         for (SceauType type : SceauType.values()) {
             for (SceauRank rank : SceauRank.values()) {
-                String name = "sceau_" + type.getId() + "_niv" + rank.getLevel();
-                SCEAUX.put(type, rank, ENTITY_TYPES.register(name, () ->
-                        EntityType.Builder.<SceauEntity>of((entityType, level) -> createSceau(entityType, level, type, rank), MobCategory.MISC)
-                                .sized(1F, 1F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE).build(name)));
+                SCEAUX.put(type, rank, register("sceau_" + type.getId() + "_niv" + rank.getLevel(),
+                        (entityType, level) -> createSceau(entityType, level, type, rank), 1F));
             }
         }
     }
 
+    public static final RegistryObject<EntityType<SceauDessinEntity>> SCEAU_DESSIN = register("sceau_dessin", SceauDessinEntity::new, 1F);
+    public static final RegistryObject<EntityType<NuageFumigeneEntity>> NUAGE_FUMIGENE = register("nuage_fumigene", NuageFumigeneEntity::new, 0.5F);
+
+    /** None of these entities moves: their position is only sent once. */
+    private static <T extends Entity> RegistryObject<EntityType<T>> register(
+            String name, EntityType.EntityFactory<T> factory, float size) {
+        return ENTITY_TYPES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC)
+                .sized(size, size).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE).build(name));
+    }
+
     private static SceauEntity createSceau(EntityType<SceauEntity> entityType, Level level, SceauType type, SceauRank rank) {
-        return type == SceauType.EXPLOSIF
-                ? new SceauExplosifEntity(entityType, level, rank)
-                : new SceauEntity(entityType, level, type, rank);
+        return switch (type) {
+            case EXPLOSIF -> new SceauExplosifEntity(entityType, level, rank);
+            case MINE_CHAKRA -> new SceauMineEntity(entityType, level, rank);
+            case FUMIGENE -> new SceauFumigeneEntity(entityType, level, rank);
+            default -> new SceauEntity(entityType, level, type, rank);
+        };
     }
 
     public static EntityType<SceauEntity> sceau(SceauType type, SceauRank rank) {

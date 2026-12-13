@@ -47,31 +47,21 @@ public class InvestPointScreen extends FullScreenMenu {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-
+    protected void renderTexts(GuiGraphics graphics, double mouseX, double mouseY) {
         int level = ClientVoiesNinjasData.get().getLevel(voie);
         Component change = Component.translatable("gui." + ROSVoiesNinjas.MODID + ".invest.level",
                 voie.getDisplayName(), level, Math.min(level + 1, VoieNinja.MAX_LEVEL));
-        graphics.drawCenteredString(this.font, change, this.width / 2, LEVEL_Y * this.height / IMAGE_HEIGHT, 0xFFFFFF);
+        drawText(graphics, change, IMAGE_WIDTH / 2, LEVEL_Y, 0xFFFFFF);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            double imageX = toImageX(mouseX);
-            double imageY = toImageY(mouseY);
-            if (isOver(YES_X, imageX, imageY)) {
-                ModMessages.sendToServer(new InvestPointC2SPacket(voie));
-                this.onClose();
-                return true;
-            }
-            if (isOver(NO_X, imageX, imageY)) {
-                this.onClose();
-                return true;
-            }
+    protected void click(double imageX, double imageY) {
+        if (isOver(YES_X, imageX, imageY)) {
+            ModMessages.sendToServer(new InvestPointC2SPacket(voie));
+            this.onClose();
+        } else if (isOver(NO_X, imageX, imageY)) {
+            this.onClose();
         }
-        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private static boolean isOver(int answerX, double imageX, double imageY) {

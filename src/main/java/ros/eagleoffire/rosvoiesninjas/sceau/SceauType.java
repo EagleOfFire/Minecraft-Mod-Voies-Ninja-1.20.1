@@ -1,5 +1,8 @@
 package ros.eagleoffire.rosvoiesninjas.sceau;
 
+import net.minecraft.network.chat.Component;
+import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
+
 /** The families of seals. The id is part of the registry names and of the texture names. */
 public enum SceauType {
     EXPLOSIF("explosif"),
@@ -16,5 +19,9 @@ public enum SceauType {
 
     public String getId() {
         return id;
+    }
+
+    public Component getDisplayName() {
+        return Component.translatable("sceau." + ROSVoiesNinjas.MODID + "." + id);
     }
 }

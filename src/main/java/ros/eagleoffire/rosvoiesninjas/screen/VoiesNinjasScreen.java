@@ -27,30 +27,16 @@ public class VoiesNinjasScreen extends FullScreenMenu {
     private static final int COUNTER_Y = 1003;
     private static final int COUNTER_WIDTH = 148;
     private static final int COUNTER_HEIGHT = 67;
-    private static final int DIGIT_CENTER_X = 993;
-    private static final int DIGIT_Y = 1014;
+    private static final int NUMBER_CENTER_X = 993;
+    private static final int NUMBER_Y = 1014;
     private static final int DIGIT_HEIGHT = 45;
-    /** Width of the images of the digits 0 to 9, all about 428 pixels high. One digit is enough for 8 points at most. */
+    /** Width of the images of the digits 0 to 9, all about 428 pixels high. */
     private static final int[] DIGIT_IMAGE_WIDTHS = {341, 323, 350, 278, 309, 240, 315, 300, 257, 240};
     private static final int DIGIT_IMAGE_HEIGHT = 428;
 
-    /** Half a second. */
-    private static final int CLICK_DELAY = 10;
-    private int ticksShown;
-
+    /** Waits half a second: the answers of the confirmation are above the columns, a few fast clicks would spend two points. */
     public VoiesNinjasScreen() {
-        super(TITLE);
-    }
-
-    @Override
-    protected void init() {
-        super.init();
-        this.ticksShown = 0;
-    }
-
-    @Override
-    public void tick() {
-        this.ticksShown++;
+        super(TITLE, 10);
     }
 
     @Override
@@ -70,36 +56,36 @@ public class VoiesNinjasScreen extends FullScreenMenu {
     /** Number of points left to spend, at the bottom of the screen. */
     static void renderPointCounter(GuiGraphics graphics) {
         blitResized(graphics, ScreensTextures.TOKEN_COUNTER, COUNTER_X, COUNTER_Y, COUNTER_WIDTH, COUNTER_HEIGHT);
-        int points = ClientVoiesNinjasData.get().getAvailablePoints();
-        int width = DIGIT_IMAGE_WIDTHS[points] * DIGIT_HEIGHT / DIGIT_IMAGE_HEIGHT;
-        blitResized(graphics, ScreensTextures.digit(points), DIGIT_CENTER_X - width / 2, DIGIT_Y, width, DIGIT_HEIGHT);
-    }
-
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-
-        // What a click does, or why it does nothing, under the button of the path.
-        PlayerVoiesNinjas voies = ClientVoiesNinjasData.get();
-        VoieNinja voie = voieAt(toImageX(mouseX));
-        boolean maxLevel = voies.getLevel(voie) == VoieNinja.MAX_LEVEL;
-        Component hint = Component.translatable(voies.canInvest(voie) ? INVEST : maxLevel ? INVEST + ".max_level" : INVEST + ".no_point");
-        int centerX = (FIRST_COLUMN_CENTER_X + voie.ordinal() * COLUMN_SPACING) * this.width / IMAGE_WIDTH;
-        graphics.drawCenteredString(this.font, hint, centerX, HINT_Y * this.height / IMAGE_HEIGHT, voies.canInvest(voie) ? 0xFFE81F : 0x9A93A8);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // The answers of the confirmation are above the columns: without a delay, a double click on "OUI"
-        // would open it again for another path, and one more click would spend another point.
-        if (this.ticksShown < CLICK_DELAY) return true;
-
-        VoieNinja voie = voieAt(toImageX(mouseX));
-        if (button == 0 && ClientVoiesNinjasData.get().canInvest(voie)) {
-            this.minecraft.setScreen(new InvestPointScreen(this, voie));
-            return true;
+        int[] digits = String.valueOf(ClientVoiesNinjasData.get().getAvailablePoints()).chars().map(c -> c - '0').toArray();
+        int x = NUMBER_CENTER_X;
+        for (int digit : digits) x -= digitWidth(digit) / 2;
+        for (int digit : digits) {
+            blitResized(graphics, ScreensTextures.digit(digit), x, NUMBER_Y, digitWidth(digit), DIGIT_HEIGHT);
+            x += digitWidth(digit);
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private static int digitWidth(int digit) {
+        return DIGIT_IMAGE_WIDTHS[digit] * DIGIT_HEIGHT / DIGIT_IMAGE_HEIGHT;
+    }
+
+    /** What a click does, or why it does nothing, under the button of the path. */
+    @Override
+    protected void renderTexts(GuiGraphics graphics, double mouseX, double mouseY) {
+        PlayerVoiesNinjas voies = ClientVoiesNinjasData.get();
+        VoieNinja voie = voieAt(mouseX);
+        boolean canInvest = voies.canInvest(voie);
+        boolean maxLevel = voies.getLevel(voie) == VoieNinja.MAX_LEVEL;
+        Component hint = Component.translatable(canInvest ? INVEST : maxLevel ? INVEST + ".max_level" : INVEST + ".no_point");
+        drawText(graphics, hint, FIRST_COLUMN_CENTER_X + voie.ordinal() * COLUMN_SPACING, HINT_Y, canInvest ? YELLOW : GREY);
+    }
+
+    @Override
+    protected void click(double imageX, double imageY) {
+        VoieNinja voie = voieAt(imageX);
+        if (ClientVoiesNinjasData.get().canInvest(voie)) {
+            this.minecraft.setScreen(new InvestPointScreen(this, voie));
+        }
     }
 
     private static VoieNinja voieAt(double imageX) {

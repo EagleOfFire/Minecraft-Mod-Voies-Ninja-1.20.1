@@ -1,5 +1,6 @@
 package ros.eagleoffire.rosvoiesninjas.commands;
 
+import com.electronwill.nightconfig.core.io.ParsingException;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -10,11 +11,14 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
+import ros.eagleoffire.rosvoiesninjas.config.ModCommonConfigs;
 import ros.eagleoffire.rosvoiesninjas.networking.ModMessages;
 import ros.eagleoffire.rosvoiesninjas.networking.packet.VoiesNinjasDataSyncS2CPacket;
+import ros.eagleoffire.rosvoiesninjas.sceau.SceauType;
 import ros.eagleoffire.rosvoiesninjas.voies.PlayerVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.voies.PlayerVoiesNinjasProvider;
 import ros.eagleoffire.rosvoiesninjas.voies.VoieNinja;
@@ -28,7 +32,9 @@ import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
  *   <li>info &lt;player&gt;</li>
  *   <li>points add|remove &lt;player&gt; &lt;amount&gt;: points left to spend</li>
  *   <li>voie &lt;player&gt; &lt;path&gt; &lt;level&gt;: level of a path, one per invested point</li>
+ *   <li>sceaux reset &lt;player&gt;: lets the player choose their types of seals again</li>
  *   <li>reset &lt;player&gt;</li>
+ *   <li>reload: reads the config file again</li>
  * </ul>
  */
 public class VoiesNinjasCommand {
@@ -65,6 +71,13 @@ public class VoiesNinjasCommand {
                                         (voies, c) -> voies.setAvailablePoints(voies.getAvailablePoints() - getInteger(c, AMOUNT))))))))
                 .then(Commands.literal("voie")
                         .then(playerThenVoie))
+                .then(Commands.literal("reload").executes(VoiesNinjasCommand::reload))
+                .then(Commands.literal("sceaux")
+                        .then(Commands.literal("reset")
+                                .then(player().executes(context -> change(context, (voies, c) -> {
+                                    voies.forgetSceaux();
+                                    return true;
+                                })))))
                 .then(Commands.literal("reset")
                         .then(player().executes(context -> change(context, (voies, c) -> {
                             voies.reset();
@@ -77,7 +90,19 @@ public class VoiesNinjasCommand {
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, Integer> amount() {
-        return Commands.argument(AMOUNT, integer(1, PlayerVoiesNinjas.MAX_TOTAL_POINTS));
+        return Commands.argument(AMOUNT, integer(1));
+    }
+
+    private static int reload(CommandContext<CommandSourceStack> context) {
+        try {
+            ModCommonConfigs.reload();
+        } catch (ParsingException e) {
+            context.getSource().sendFailure(Component.translatable(KEY + "reload_failed", e.getMessage()));
+            return 0;
+        }
+        ModMessages.syncEverybody(context.getSource().getServer());
+        context.getSource().sendSuccess(() -> Component.translatable(KEY + "reload"), true);
+        return 1;
     }
 
     private static int info(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -91,7 +116,7 @@ public class VoiesNinjasCommand {
         ServerPlayer player = EntityArgument.getPlayer(context, PLAYER);
         PlayerVoiesNinjas voies = voies(player);
         if (!change.apply(voies, context)) {
-            context.getSource().sendFailure(Component.translatable(KEY + "impossible", PlayerVoiesNinjas.MAX_TOTAL_POINTS)
+            context.getSource().sendFailure(Component.translatable(KEY + "impossible", PlayerVoiesNinjas.maxTotalPoints())
                     .append("\n").append(describe(player, voies)));
             return 0;
         }
@@ -114,6 +139,10 @@ public class VoiesNinjasCommand {
             if (level > 0) {
                 text.append("\n").append(Component.translatable(KEY + "voie", voie.getDisplayName(), level));
             }
+        }
+        if (!voies.getChosenSceaux().isEmpty()) {
+            Component sceaux = ComponentUtils.formatList(voies.getChosenSceaux(), SceauType::getDisplayName);
+            text.append("\n").append(Component.translatable(KEY + "sceaux", sceaux));
         }
         return text;
     }

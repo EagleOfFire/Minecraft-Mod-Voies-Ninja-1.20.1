@@ -1,5 +1,6 @@
 package ros.eagleoffire.rosvoiesninjas.handler;
 
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -25,8 +26,13 @@ public class ClientModHandler {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         for (SceauType type : SceauType.values()) {
             for (SceauRank rank : SceauRank.values()) {
-                event.registerEntityRenderer(ModEntities.sceau(type, rank), context -> new SceauRenderer(context, type, rank));
+                event.registerEntityRenderer(ModEntities.sceau(type, rank),
+                        context -> new SceauRenderer<>(context, sceau -> SceauRenderer.texture(type, rank.getLevel())));
             }
         }
+        // A seal being drawn goes from the blank texture, level 0, to the one of its rank.
+        event.registerEntityRenderer(ModEntities.SCEAU_DESSIN.get(), context -> new SceauRenderer<>(context, sceau ->
+                SceauRenderer.texture(sceau.getSceauType(), (int) (sceau.getProgress() * (sceau.getRank().getLevel() + 1)))));
+        event.registerEntityRenderer(ModEntities.NUAGE_FUMIGENE.get(), NoopRenderer::new);
     }
 }

@@ -11,4 +11,8 @@ public class ClientHooks {
     public static void openFuinjutsu() {
         Minecraft.getInstance().setScreen(new FuinjutsuScreen());
     }
+
+    public static void openDrawing(int sceauId) {
+        Minecraft.getInstance().setScreen(new DrawSceauScreen(sceauId));
+    }
 }
