@@ -1,76 +1,37 @@
 package ros.eagleoffire.rosvoiesninjas.items;
 
+import com.google.common.collect.HashBasedTable;
+import com.google.common.collect.Table;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import ros.eagleoffire.rosvoiesninjas.items.SceauChakra.*;
-import ros.eagleoffire.rosvoiesninjas.items.SceauExplosif.*;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
-import ros.eagleoffire.rosvoiesninjas.items.SceauFumigene.SceauFumigeneRankDItem;
+import ros.eagleoffire.rosvoiesninjas.sceau.SceauRank;
+import ros.eagleoffire.rosvoiesninjas.sceau.SceauType;
 
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, ROSVoiesNinjas.MODID);
 
-    public static final RegistryObject<Item> SCEAU_EXPLOSIF_RANK_D_ITEM = ITEMS.register("sceau_explosif_item_rank_d",
-            () -> new SceauExplosifRankDItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_EXPLOSIF_RANK_C_ITEM = ITEMS.register("sceau_explosif_item_rank_c",
-            () -> new SceauExplosifRankCItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_EXPLOSIF_RANK_B_ITEM = ITEMS.register("sceau_explosif_item_rank_b",
-            () -> new SceauExplosifRankBItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_EXPLOSIF_RANK_A_ITEM = ITEMS.register("sceau_explosif_item_rank_a",
-            () -> new SceauExplosifRankAItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_EXPLOSIF_RANK_S_ITEM = ITEMS.register("sceau_explosif_item_rank_s",
-            () -> new SceauExplosifRankSItem(new Item.Properties()));
+    /** One item per seal type and rank, for example sceau_explosif_item_rank_d. */
+    private static final Table<SceauType, SceauRank, RegistryObject<Item>> SCEAUX = HashBasedTable.create();
 
-    public static final RegistryObject<Item> SCEAU_CHAKRA_RANK_D_ITEM = ITEMS.register("sceau_chakra_item_rank_d",
-            () -> new SceauChakraRankDItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_CHAKRA_RANK_C_ITEM = ITEMS.register("sceau_chakra_item_rank_c",
-            () -> new SceauChakraRankCItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_CHAKRA_RANK_B_ITEM = ITEMS.register("sceau_chakra_item_rank_b",
-            () -> new SceauChakraRankBItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_CHAKRA_RANK_A_ITEM = ITEMS.register("sceau_chakra_item_rank_a",
-            () -> new SceauChakraRankAItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_CHAKRA_RANK_S_ITEM = ITEMS.register("sceau_chakra_item_rank_s",
-            () -> new SceauChakraRankSItem(new Item.Properties()));
+    static {
+        for (SceauType type : SceauType.values()) {
+            for (SceauRank rank : SceauRank.values()) {
+                SCEAUX.put(type, rank, ITEMS.register("sceau_" + type.getId() + "_item_rank_" + rank.getId(),
+                        () -> new SceauItem(type, rank, new Item.Properties())));
+            }
+        }
+    }
 
-    public static final RegistryObject<Item> SCEAU_FUMIGENE_RANK_D_ITEM = ITEMS.register("sceau_fumigene_item_rank_d",
-            () -> new SceauFumigeneRankDItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_FUMIGENE_RANK_C_ITEM = ITEMS.register("sceau_fumigene_item_rank_c",
-            () -> new SceauChakraRankCItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_FUMIGENE_RANK_B_ITEM = ITEMS.register("sceau_fumigene_item_rank_b",
-            () -> new SceauChakraRankBItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_FUMIGENE_RANK_A_ITEM = ITEMS.register("sceau_fumigene_item_rank_a",
-            () -> new SceauChakraRankAItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_FUMIGENE_RANK_S_ITEM = ITEMS.register("sceau_fumigene_item_rank_s",
-            () -> new SceauChakraRankSItem(new Item.Properties()));
-
-    public static final RegistryObject<Item> SCEAU_MINE_CHAKRA_RANK_D_ITEM = ITEMS.register("sceau_mine_chakra_item_rank_d",
-            () -> new SceauChakraRankDItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_MINE_CHAKRA_RANK_C_ITEM = ITEMS.register("sceau_mine_chakra_item_rank_c",
-            () -> new SceauChakraRankCItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_MINE_CHAKRA_RANK_B_ITEM = ITEMS.register("sceau_mine_chakra_item_rank_b",
-            () -> new SceauChakraRankBItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_MINE_CHAKRA_RANK_A_ITEM = ITEMS.register("sceau_mine_chakra_item_rank_a",
-            () -> new SceauChakraRankAItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_MINE_CHAKRA_RANK_S_ITEM = ITEMS.register("sceau_mine_chakra_item_rank_s",
-            () -> new SceauChakraRankSItem(new Item.Properties()));
-
-    public static final RegistryObject<Item> SCEAU_BARRIERE_RANK_D_ITEM = ITEMS.register("sceau_barriere_item_rank_d",
-            () -> new SceauChakraRankDItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_BARRIERE_RANK_C_ITEM = ITEMS.register("sceau_barriere_item_rank_c",
-            () -> new SceauChakraRankCItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_BARRIERE_RANK_B_ITEM = ITEMS.register("sceau_barriere_item_rank_b",
-            () -> new SceauChakraRankBItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_BARRIERE_RANK_A_ITEM = ITEMS.register("sceau_barriere_item_rank_a",
-            () -> new SceauChakraRankAItem(new Item.Properties()));
-    public static final RegistryObject<Item> SCEAU_BARRIERE_RANK_S_ITEM = ITEMS.register("sceau_barriere_item_rank_s",
-            () -> new SceauChakraRankSItem(new Item.Properties()));
+    public static Item sceau(SceauType type, SceauRank rank) {
+        return SCEAUX.get(type, rank).get();
+    }
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }
-
 }

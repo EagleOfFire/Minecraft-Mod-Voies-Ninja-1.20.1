@@ -1,0 +1,18 @@
+# Template of the deployment settings: copy this file to deploy.properties (ignored by git),
+# fill it in, then run ./gradlew.bat deploy.
+# Keep the file ASCII: editors open .properties files as ISO-8859-1 by default.
+# Use / in paths: in a .properties file, \ is an escape character.
+
+# Local launcher: the mods folder of the instance used for testing.
+local.modsDir=C:/Users/<you>/curseforge/minecraft/Instances/<instance>/mods
+
+# Dev server, reached with WinSCP. session is the name of a site saved in WinSCP, together with its
+# password or SSH key, so that no secret goes in this file.
+server.session=
+server.modsDir=/path/to/server/mods
+
+# WinSCP.com, if it is not in the default location.
+#server.winscp=C:/Program Files (x86)/WinSCP/WinSCP.com
+
+# Optional command run on the server after the upload, through SSH, for instance to restart it.
+#server.afterUpload=sudo systemctl restart minecraft

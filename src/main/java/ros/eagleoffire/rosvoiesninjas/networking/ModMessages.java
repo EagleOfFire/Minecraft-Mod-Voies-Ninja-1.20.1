@@ -25,10 +25,16 @@ public class ModMessages {
                 .serverAcceptedVersions(s -> true)
                 .simpleChannel();
 
-        INSTANCE.messageBuilder(GiveSceauC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-                .decoder(GiveSceauC2SPacket::new)
-                .encoder(GiveSceauC2SPacket::toBytes)
-                .consumerMainThread(GiveSceauC2SPacket::handle)
+        INSTANCE.messageBuilder(VoiesNinjasDataSyncS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(VoiesNinjasDataSyncS2CPacket::new)
+                .encoder(VoiesNinjasDataSyncS2CPacket::toBytes)
+                .consumerMainThread(VoiesNinjasDataSyncS2CPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(InvestPointC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(InvestPointC2SPacket::new)
+                .encoder(InvestPointC2SPacket::toBytes)
+                .consumerMainThread(InvestPointC2SPacket::handle)
                 .add();
     }
 

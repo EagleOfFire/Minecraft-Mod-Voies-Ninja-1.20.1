@@ -1,52 +1,49 @@
 package ros.eagleoffire.rosvoiesninjas.entity;
 
+import com.google.common.collect.HashBasedTable;
+import com.google.common.collect.Table;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.RegistryObject;
-import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
-import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauChakra.*;
-import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauExplosif.*;
+import net.minecraftforge.registries.RegistryObject;
+import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
+import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauEntity;
+import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauExplosifEntity;
+import ros.eagleoffire.rosvoiesninjas.sceau.SceauRank;
+import ros.eagleoffire.rosvoiesninjas.sceau.SceauType;
 
-public class ModEntities{
+public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ROSVoiesNinjas.MODID);
 
-    public static final RegistryObject<EntityType<SceauExplosifNiv1Entity>> SCEAU_EXPLOSIF_NIV1 = ENTITY_TYPES.register("sceau_explosif_niv1", () ->
-            EntityType.Builder.<SceauExplosifNiv1Entity>of(SceauExplosifNiv1Entity::new, MobCategory.MISC)
-                    .sized(1F, 1F).build("sceau_explosif_niv1"));
-    public static final RegistryObject<EntityType<SceauExplosifNiv2Entity>> SCEAU_EXPLOSIF_NIV2= ENTITY_TYPES.register("sceau_explosif_niv2", () ->
-            EntityType.Builder.<SceauExplosifNiv2Entity>of(SceauExplosifNiv2Entity::new, MobCategory.MISC)
-                    .sized(1F, 1F).build("sceau_explosif_niv2"));
-    public static final RegistryObject<EntityType<SceauExplosifNiv3Entity>> SCEAU_EXPLOSIF_NIV3 = ENTITY_TYPES.register("sceau_explosif_niv3", () ->
-            EntityType.Builder.<SceauExplosifNiv3Entity>of(SceauExplosifNiv3Entity::new, MobCategory.MISC)
-                    .sized(1F, 1F).build("sceau_explosif_niv3"));
-    public static final RegistryObject<EntityType<SceauExplosifNiv4Entity>> SCEAU_EXPLOSIF_NIV4 = ENTITY_TYPES.register("sceau_explosif_niv4", () ->
-            EntityType.Builder.<SceauExplosifNiv4Entity>of(SceauExplosifNiv4Entity::new, MobCategory.MISC)
-                    .sized(1F, 1F).build("sceau_explosif_niv4"));
-    public static final RegistryObject<EntityType<SceauExplosifNiv5Entity>> SCEAU_EXPLOSIF_NIV5 = ENTITY_TYPES.register("sceau_explosif_niv5", () ->
-            EntityType.Builder.<SceauExplosifNiv5Entity>of(SceauExplosifNiv5Entity::new, MobCategory.MISC)
-                    .sized(1F, 1F).build("sceau_explosif_niv5"));
+    /** One entity type per seal type and rank, for example sceau_explosif_niv1 for rank D. */
+    private static final Table<SceauType, SceauRank, RegistryObject<EntityType<SceauEntity>>> SCEAUX = HashBasedTable.create();
 
-    public static final RegistryObject<EntityType<SceauChakraNiv1Entity>> SCEAU_CHAKRA_NIV1 = ENTITY_TYPES.register("sceau_chakra_niv1", () ->
-            EntityType.Builder.<SceauChakraNiv1Entity>of(SceauChakraNiv1Entity::new, MobCategory.MISC)
-                    .sized(1F, 1F).build("sceau_chakra_niv1"));
-    public static final RegistryObject<EntityType<SceauChakraNiv2Entity>> SCEAU_CHAKRA_NIV2 = ENTITY_TYPES.register("sceau_chakra_niv2", () ->
-            EntityType.Builder.<SceauChakraNiv2Entity>of(SceauChakraNiv2Entity::new, MobCategory.MISC)
-                    .sized(1F, 1F).build("sceau_chakra_niv2"));
-    public static final RegistryObject<EntityType<SceauChakraNiv3Entity>> SCEAU_CHAKRA_NIV3 = ENTITY_TYPES.register("sceau_chakra_niv3", () ->
-            EntityType.Builder.<SceauChakraNiv3Entity>of(SceauChakraNiv3Entity::new, MobCategory.MISC)
-                    .sized(1F, 1F).build("sceau_chakra_niv3"));
-    public static final RegistryObject<EntityType<SceauChakraNiv4Entity>> SCEAU_CHAKRA_NIV4 = ENTITY_TYPES.register("sceau_chakra_niv4", () ->
-            EntityType.Builder.<SceauChakraNiv4Entity>of(SceauChakraNiv4Entity::new, MobCategory.MISC)
-                    .sized(1F, 1F).build("sceau_chakra_niv4"));
-    public static final RegistryObject<EntityType<SceauChakraNiv5Entity>> SCEAU_CHAKRA_NIV5 = ENTITY_TYPES.register("sceau_chakra_niv5", () ->
-            EntityType.Builder.<SceauChakraNiv5Entity>of(SceauChakraNiv5Entity::new, MobCategory.MISC)
-                    .sized(1F, 1F).build("sceau_chakra_niv5"));
+    static {
+        for (SceauType type : SceauType.values()) {
+            for (SceauRank rank : SceauRank.values()) {
+                String name = "sceau_" + type.getId() + "_niv" + rank.getLevel();
+                SCEAUX.put(type, rank, ENTITY_TYPES.register(name, () ->
+                        EntityType.Builder.<SceauEntity>of((entityType, level) -> createSceau(entityType, level, type, rank), MobCategory.MISC)
+                                .sized(1F, 1F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE).build(name)));
+            }
+        }
+    }
 
-    public static void register(IEventBus eventBus){
+    private static SceauEntity createSceau(EntityType<SceauEntity> entityType, Level level, SceauType type, SceauRank rank) {
+        return type == SceauType.EXPLOSIF
+                ? new SceauExplosifEntity(entityType, level, rank)
+                : new SceauEntity(entityType, level, type, rank);
+    }
+
+    public static EntityType<SceauEntity> sceau(SceauType type, SceauRank rank) {
+        return SCEAUX.get(type, rank).get();
+    }
+
+    public static void register(IEventBus eventBus) {
         ENTITY_TYPES.register(eventBus);
     }
 }

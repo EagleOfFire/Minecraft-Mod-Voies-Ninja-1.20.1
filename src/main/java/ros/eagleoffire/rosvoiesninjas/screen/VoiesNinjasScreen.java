@@ -1,126 +1,108 @@
 package ros.eagleoffire.rosvoiesninjas.screen;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
-import ros.eagleoffire.rosvoiesninjas.client.ClientHooks;
+import ros.eagleoffire.rosvoiesninjas.client.ClientVoiesNinjasData;
+import ros.eagleoffire.rosvoiesninjas.voies.PlayerVoiesNinjas;
+import ros.eagleoffire.rosvoiesninjas.voies.VoieNinja;
 
-import net.minecraftforge.fml.DistExecutor;
-
-public class VoiesNinjasScreen extends Screen {
-
+/** Main menu: one column per path, with its level. A click on a column offers to invest a point in the path. */
+public class VoiesNinjasScreen extends FullScreenMenu {
     private static final Component TITLE =
             Component.translatable("gui." + ROSVoiesNinjas.MODID + ".voies_ninjas_screen");
+    private static final String INVEST = "gui." + ROSVoiesNinjas.MODID + ".invest";
 
-    private LocalPlayer player;
+    // The circles are already in the background: the filled ones are drawn over them, at the same size.
+    private static final int CIRCLES_X = 87;
+    private static final int CIRCLES_Y = 676;
+    private static final int CIRCLES_WIDTH = 363;
+    private static final int CIRCLES_HEIGHT = 109;
+    private static final int COLUMN_SPACING = 347;
 
-    public VoiesNinjasScreen(LocalPlayer player) {
+    private static final int FIRST_COLUMN_CENTER_X = 266;
+    private static final int HINT_Y = 948;
+
+    private static final int COUNTER_X = 886;
+    private static final int COUNTER_Y = 1003;
+    private static final int COUNTER_WIDTH = 148;
+    private static final int COUNTER_HEIGHT = 67;
+    private static final int DIGIT_CENTER_X = 993;
+    private static final int DIGIT_Y = 1014;
+    private static final int DIGIT_HEIGHT = 45;
+    /** Width of the images of the digits 0 to 9, all about 428 pixels high. One digit is enough for 8 points at most. */
+    private static final int[] DIGIT_IMAGE_WIDTHS = {341, 323, 350, 278, 309, 240, 315, 300, 257, 240};
+    private static final int DIGIT_IMAGE_HEIGHT = 428;
+
+    /** Half a second. */
+    private static final int CLICK_DELAY = 10;
+    private int ticksShown;
+
+    public VoiesNinjasScreen() {
         super(TITLE);
-        this.player = player;
     }
 
     @Override
     protected void init() {
         super.init();
+        this.ticksShown = 0;
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        // Set up rendering system for transparency
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE,
-                GlStateManager.DestFactor.ZERO
-        );
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        int slots = 6;  // always circles+1
-        int slotW = this.width / slots;
-        int drawY = (this.height * 4) / 6;
-        int yellowW = this.width / 35;
-        int yellowH = yellowW;
-
-        int posCursor = getSectorID(mouseX, this.width);
-        if (posCursor == 1) {
-            int drawX = ((this.width * posCursor) / 6) - yellowW;
-            graphics.blit(ScreensTextures.MAIN_MENU_GENJUTSU_SELECTED, 0, 0, 0, 0, this.width, this.height, this.width, this.height);
-            graphics.blit(ScreensTextures.TOKEN, (int) ((this.width * 1) / 15.25), drawY - (yellowW / 3), 0, 0, yellowW, yellowH, yellowW, yellowH);
-        } else if (posCursor == 2) {
-            int drawX = ((this.width * posCursor) / 6) - ((3 * yellowW) / 4);
-            graphics.blit(ScreensTextures.MAIN_MENU_FUINJUTSU_SELECTED, 0, 0, 0, 0, this.width, this.height, this.width, this.height);
-            graphics.blit(ScreensTextures.TOKEN, (int) ((this.width * 1) / 4.07), drawY - (yellowW / 3), 0, 0, yellowW, yellowH, yellowW, yellowH);
-        } else if (posCursor == 3) {
-            int drawX = ((this.width * posCursor) / 6) - (yellowW / 2);
-            graphics.blit(ScreensTextures.MAIN_MENU_MEDICAL_SELECTED, 0, 0, 0, 0, this.width, this.height, this.width, this.height);
-            graphics.blit(ScreensTextures.TOKEN, (int) (((this.width * 1) / 15.25)*6.5), drawY - (yellowW / 3), 0, 0, yellowW, yellowH, yellowW, yellowH);
-        } else if (posCursor == 4) {
-            int drawX = ((this.width * posCursor) / 6) - (yellowW / 4);
-            graphics.blit(ScreensTextures.MAIN_MENU_SENSORIEL_SELECTED, 0, 0, 0, 0, this.width, this.height, this.width, this.height);
-            graphics.blit(ScreensTextures.TOKEN, (int) (((this.width * 1) / 15.25)*9.25), drawY - (yellowW / 3), 0, 0, yellowW, yellowH, yellowW, yellowH);
-        } else if (posCursor == 5) {
-            int drawX = ((this.width * posCursor) / 6);
-            graphics.blit(ScreensTextures.MAIN_MENU_INFILTRATION_SELECTED, 0, 0, 0, 0, this.width, this.height, this.width, this.height);
-            graphics.blit(ScreensTextures.TOKEN, (int) (((this.width * 1) / 15.25)*12), drawY - (yellowW / 3), 0, 0, yellowW, yellowH, yellowW, yellowH);
-        } else {
-            graphics.blit(ScreensTextures.MAIN_MENU, 0, 0, 0, 0, this.width, this.height, this.width, this.height);
-        }
-
-        // Reset rendering system to default state
-        RenderSystem.depthMask(true);
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        super.render(graphics, mouseX, mouseY, partialTicks);
+    public void tick() {
+        this.ticksShown++;
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int pButton) {
-        int posCursor = getSectorID(mouseX, this.width);
-        if (posCursor == 1) {
-            // TODO add level handling
-        } else if (posCursor == 2) {
-            // TODO add level handling
-        } else if (posCursor == 3) {
-            // TODO add level handling
-        } else if (posCursor == 4) {
-            // TODO add level handling
-        } else if (posCursor == 5) {
-            // TODO add level handling
+    protected void renderImages(GuiGraphics graphics, double mouseX, double mouseY) {
+        PlayerVoiesNinjas voies = ClientVoiesNinjasData.get();
+        blitFullScreen(graphics, ScreensTextures.mainMenu(voieAt(mouseX)));
+        for (VoieNinja voie : VoieNinja.values()) {
+            int level = voies.getLevel(voie);
+            if (level > 0) {
+                blitResized(graphics, ScreensTextures.levelCircles(level),
+                        CIRCLES_X + voie.ordinal() * COLUMN_SPACING, CIRCLES_Y, CIRCLES_WIDTH, CIRCLES_HEIGHT);
+            }
         }
-        return super.mouseClicked(mouseX, mouseY, pButton);
+        renderPointCounter(graphics);
     }
 
-    public static int getSectorID(double mouseX, int width) {
-        if (mouseX < ((double) width / 5)) {
-            return 1;
-        } else if (((double) width / 5) < mouseX && mouseX < ((double) width / 5) * 2) {
-            return 2;
-        } else if (((double) width / 5) * 2 < mouseX && mouseX < ((double) width / 5) * 3) {
-            return 3;
-        } else if (((double) width / 5) * 3 < mouseX && mouseX < ((double) width / 5) * 4) {
-            return 4;
-        } else {
-            return 5;
-        }
+    /** Number of points left to spend, at the bottom of the screen. */
+    static void renderPointCounter(GuiGraphics graphics) {
+        blitResized(graphics, ScreensTextures.TOKEN_COUNTER, COUNTER_X, COUNTER_Y, COUNTER_WIDTH, COUNTER_HEIGHT);
+        int points = ClientVoiesNinjasData.get().getAvailablePoints();
+        int width = DIGIT_IMAGE_WIDTHS[points] * DIGIT_HEIGHT / DIGIT_IMAGE_HEIGHT;
+        blitResized(graphics, ScreensTextures.digit(points), DIGIT_CENTER_X - width / 2, DIGIT_Y, width, DIGIT_HEIGHT);
     }
-
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+
+        // What a click does, or why it does nothing, under the button of the path.
+        PlayerVoiesNinjas voies = ClientVoiesNinjasData.get();
+        VoieNinja voie = voieAt(toImageX(mouseX));
+        boolean maxLevel = voies.getLevel(voie) == VoieNinja.MAX_LEVEL;
+        Component hint = Component.translatable(voies.canInvest(voie) ? INVEST : maxLevel ? INVEST + ".max_level" : INVEST + ".no_point");
+        int centerX = (FIRST_COLUMN_CENTER_X + voie.ordinal() * COLUMN_SPACING) * this.width / IMAGE_WIDTH;
+        graphics.drawCenteredString(this.font, hint, centerX, HINT_Y * this.height / IMAGE_HEIGHT, voies.canInvest(voie) ? 0xFFE81F : 0x9A93A8);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // The answers of the confirmation are above the columns: without a delay, a double click on "OUI"
+        // would open it again for another path, and one more click would spend another point.
+        if (this.ticksShown < CLICK_DELAY) return true;
+
+        VoieNinja voie = voieAt(toImageX(mouseX));
+        if (button == 0 && ClientVoiesNinjasData.get().canInvest(voie)) {
+            this.minecraft.setScreen(new InvestPointScreen(this, voie));
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private static VoieNinja voieAt(double imageX) {
+        return VoieNinja.values()[columnAt(imageX, VoieNinja.values().length)];
     }
 }
