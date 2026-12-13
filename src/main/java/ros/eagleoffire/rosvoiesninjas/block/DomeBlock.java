@@ -1,0 +1,77 @@
+package ros.eagleoffire.rosvoiesninjas.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.HalfTransparentBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.PushReaction;
+
+/**
+ * A piece of the dome of a barrier seal: unbreakable, see-through and temporary. At the end, it puts back what it replaced.
+ * The end is a scheduled tick, saved with the chunk: a restart of the server does not leave domes behind.
+ */
+public class DomeBlock extends HalfTransparentBlock implements EntityBlock {
+    /** Changes the block without any effect on its neighbours, so that plants and water around the dome do not move. */
+    private static final int SILENT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+
+    public DomeBlock() {
+        super(BlockBehaviour.Properties.of()
+                .strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().lightLevel(state -> 5)
+                .sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK)
+                .isValidSpawn((state, level, pos, type) -> false)
+                .isSuffocating((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos) -> false));
+    }
+
+    /**
+     * Raises a sphere around the block at {@code center}. It replaces everything on its way, the ground included, so that
+     * nobody digs their way out. Only the blocks with contents stay, such as chests. An older dome there lasts longer.
+     */
+    public static void raise(ServerLevel level, BlockPos center, int radius, int ticks) {
+        long end = level.getGameTime() + ticks;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
+            boolean onSphere = Math.round(Math.sqrt(pos.distSqr(center))) == radius;
+            if (!onSphere || level.isOutsideBuildHeight(pos)) continue;
+
+            BlockState replaced = level.getBlockState(pos);
+            if (!replaced.hasBlockEntity()) {
+                level.setBlock(pos, ModBlocks.DOME.get().defaultBlockState(), SILENT);
+                level.scheduleTick(pos, ModBlocks.DOME.get(), ticks);
+                if (level.getBlockEntity(pos) instanceof DomeBlockEntity dome) dome.setReplaced(replaced);
+            }
+            if (level.getBlockEntity(pos) instanceof DomeBlockEntity dome) dome.lastUntil(end);
+        }
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!(level.getBlockEntity(pos) instanceof DomeBlockEntity dome)) return;
+        long ticksLeft = dome.getEnd() - level.getGameTime();
+        if (ticksLeft > 0) {
+            level.scheduleTick(pos, this, (int) ticksLeft);
+        } else {
+            level.setBlock(pos, dome.getReplaced(), SILENT);
+        }
+    }
+
+    /** Only possible in creative mode. */
+    @Override
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
+        BlockState replaced = level.getBlockEntity(pos) instanceof DomeBlockEntity dome ? dome.getReplaced() : fluid.createLegacyBlock();
+        return level.setBlock(pos, replaced, level.isClientSide ? Block.UPDATE_ALL_IMMEDIATE : Block.UPDATE_ALL);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new DomeBlockEntity(pos, state);
+    }
+}
