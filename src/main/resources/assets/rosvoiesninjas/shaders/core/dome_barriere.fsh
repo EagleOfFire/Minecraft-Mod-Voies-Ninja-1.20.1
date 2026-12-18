@@ -9,6 +9,8 @@ uniform sampler2D Sampler0;   // Emblem, white on transparent
 uniform float Time;           // Seconds since the dome was raised
 uniform float Rise;           // From 0 to 1 while it comes out of the ground
 uniform float Fade;           // From 0 to 1 while it falls apart
+uniform float FarSide;        // Opacity left to the far side, which is all that is seen from the inside
+uniform float EdgeStrength;   // Of the bright edge
 uniform vec3 Color;           // Color of the rank
 uniform int EmblemCount;
 uniform float EmblemSize;     // Side of an emblem, on a sphere of radius 1
@@ -101,7 +103,7 @@ void main() {
     }
 
     // max: rounding can make it go just below 0, which has no power.
-    float edge = pow(max(1.0 - abs(dot(direction, normalize(toCamera))), 0.0), 2.5);
+    float edge = pow(max(1.0 - abs(dot(direction, normalize(toCamera))), 0.0), 2.5) * EdgeStrength;
 
     float mark = emblem(direction, dx, dy);
 
@@ -114,7 +116,7 @@ void main() {
 
     float ripples = ripple(Ripple0, direction) + ripple(Ripple1, direction) + ripple(Ripple2, direction) + ripple(Ripple3, direction);
 
-    float side = gl_FrontFacing ? 1.0 : 0.45;
+    float side = gl_FrontFacing ? 1.0 : FarSide;
     // Thin lines hide nothing: they stay brighter than the rest on the far side.
     float lines = sqrt(side);
     float alpha = (0.10 + edge * 0.55 + mark * 0.42 + vein * 0.55 + ripples + front) * side * (1.0 - Fade * 0.5);

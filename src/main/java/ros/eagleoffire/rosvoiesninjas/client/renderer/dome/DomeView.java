@@ -18,17 +18,24 @@ import java.util.List;
  * @param time    seconds since the dome was raised: the game time itself is too big to be precise in a shader
  * @param rise    from 0 to 1 while the dome comes out of the ground
  * @param fade    from 0 to 1 while it disappears
+ * @param farSide opacity left to the far side of the sphere, which is all that is seen from the inside
+ * @param edge    strength of the bright edge
  * @param ripples direction of each impact from the center, and its time
  */
-record DomeView(Dome dome, Vec3 middle, float time, float rise, float fade, Vector3f color, List<Vector4f> ripples) {
+record DomeView(Dome dome, Vec3 middle, float time, float rise, float fade, float farSide, float edge, Vector3f color,
+                List<Vector4f> ripples) {
     private static final float RISE_SECONDS = 0.6F;
     private static final float FADE_SECONDS = 1.5F;
+    private static final float FAR_SIDE = 0.45F;
+    private static final float EDGE_INSIDE = 0.4F;
 
     static DomeView of(Dome dome, Collection<ClientDomes.Ripple> ripples, double gameTime, Vec3 camera) {
         float time = seconds(gameTime - dome.start());
+        boolean inside = camera.closerThan(dome.middle(), dome.drawnRadius());
         int color = ModClientConfigs.domeColor(dome.rank());
         return new DomeView(dome, dome.middle().subtract(camera), time,
                 Mth.clamp(time / RISE_SECONDS, 0, 1), fade(dome, gameTime),
+                inside ? ModClientConfigs.INSIDE_OPACITY.get().floatValue() : FAR_SIDE, inside ? EDGE_INSIDE : 1,
                 new Vector3f(color >> 16 & 255, color >> 8 & 255, color & 255).div(255),
                 ripples.stream().map(ripple -> new Vector4f(ripple.direction(), seconds(ripple.time() - dome.start()))).toList());
     }

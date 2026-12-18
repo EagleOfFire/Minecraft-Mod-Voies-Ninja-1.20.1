@@ -119,7 +119,8 @@ appuyer sur F3 + T, ou relancer le jeu.
 | `SIMPLE` | La sphère sans shader, pour une carte graphique faible : ni éclairs, ni disparition par plaques |
 | `BLOCS` | Les blocs du mur, pour le débogage |
 
-La section `couleurs` du même fichier donne la couleur de chaque rang.
+Dans le même fichier, `opacite_interieure` règle ce qui reste du dôme quand on est dedans, de 0 (rien) à 1 (aussi opaque
+que de dehors), et la section `couleurs` donne la couleur de chaque rang.
 
 Un impact fait onduler le dôme et jaillir des étincelles. Tout passe par `DomeImpacts.hit(level, position)`, côté
 serveur : les projectiles du jeu l'appellent déjà, pas encore les sorts à particules de MagicSpells (voir

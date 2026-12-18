@@ -24,6 +24,8 @@
         { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "Rise", "type": "float", "count": 1, "values": [ 1.0 ] },
         { "name": "Fade", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "FarSide", "type": "float", "count": 1, "values": [ 0.45 ] },
+        { "name": "EdgeStrength", "type": "float", "count": 1, "values": [ 1.0 ] },
         { "name": "Color", "type": "float", "count": 3, "values": [ 1.0, 1.0, 1.0 ] },
         { "name": "EmblemCount", "type": "int", "count": 1, "values": [ 18 ] },
         { "name": "EmblemSize", "type": "float", "count": 1, "values": [ 0.65 ] },

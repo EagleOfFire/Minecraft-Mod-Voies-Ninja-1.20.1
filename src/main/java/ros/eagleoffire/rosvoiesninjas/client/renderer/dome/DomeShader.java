@@ -59,6 +59,8 @@ class DomeShader {
         shader.safeGetUniform("Time").set(view.time());
         shader.safeGetUniform("Rise").set(view.rise());
         shader.safeGetUniform("Fade").set(view.fade());
+        shader.safeGetUniform("FarSide").set(view.farSide());
+        shader.safeGetUniform("EdgeStrength").set(view.edge());
         shader.safeGetUniform("Color").set(view.color());
         shader.safeGetUniform("EmblemCount").set(emblems);
         shader.safeGetUniform("EmblemSize").set(DomeEmblems.size(emblems));

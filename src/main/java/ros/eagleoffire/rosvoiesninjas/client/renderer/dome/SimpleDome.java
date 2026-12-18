@@ -25,8 +25,6 @@ class SimpleDome {
     private static final Icosphere SPHERE = Icosphere.create(3);
     private static final Vector3f PALE = new Vector3f(0.85F, 0.93F, 1);
     private static final Vector3f WHITE = new Vector3f(0.9F, 0.96F, 1);
-    /** Light left to the far side, seen through the near one. */
-    private static final float FAR_SIDE = 0.45F;
 
     private final DomeView view;
     private final Matrix4f worldToCamera;
@@ -72,7 +70,7 @@ class SimpleDome {
         Vector3f camera = view.middle().toVector3f().div(-view.drawnRadius());
         int[] triangles = SPHERE.triangles();
         for (int i = 0; i < triangles.length; i += 3) {
-            float light = SPHERE.isTurnedTo(i, camera) ? 1 : FAR_SIDE;
+            float light = SPHERE.isTurnedTo(i, camera) ? 1 : view.farSide();
             // These render types only know squares: one corner of each triangle is there twice.
             for (int j = 0; j < 4; j++) add(consumer, corners[triangles[i + Math.min(j, 2)]], light, 0.5F, 0.5F);
         }
@@ -81,7 +79,7 @@ class SimpleDome {
     private Corner veilCorner(Vector3f direction) {
         Vector3f position = position(direction);
         float facing = 1 - Math.abs(direction.dot(position)) / position.length();
-        float edge = facing * facing * Mth.sqrt(facing);
+        float edge = facing * facing * Mth.sqrt(facing) * view.edge();
         float ripple = ripples(direction);
         Vector3f color = new Vector3f(tint).mul(0.75F + edge * 0.5F).fma(ripple * 0.3F, WHITE);
         return corner(position, color, (0.1F + edge * 0.55F + ripple) * visibility(direction));
@@ -96,7 +94,7 @@ class SimpleDome {
             Vector3f center = position(direction);
             Vector3f right = new Vector3f(0, 1, 0).cross(direction).normalize(half);
             Vector3f down = new Vector3f(right).cross(direction);
-            float light = direction.dot(center) < 0 ? 1 : FAR_SIDE;
+            float light = direction.dot(center) < 0 ? 1 : view.farSide();
             for (int j = 0; j < 4; j++) {
                 int u = j / 2, v = (j + 1) / 2 % 2;
                 Vector3f position = new Vector3f(center).fma(2 * u - 1, right).fma(2 * v - 1, down);

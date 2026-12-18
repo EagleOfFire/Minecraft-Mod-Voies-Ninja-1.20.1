@@ -5,6 +5,7 @@ import com.electronwill.nightconfig.core.io.ParsingException;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
 import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
 import net.minecraftforge.fml.config.ConfigTracker;
 import org.slf4j.Logger;
@@ -25,6 +26,7 @@ public class ModClientConfigs {
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
     public static final EnumValue<DomeStyle> DOME_STYLE;
+    public static final DoubleValue INSIDE_OPACITY;
     private static final Map<SceauRank, ConfigValue<String>> DOME_COLORS = new EnumMap<>(SceauRank.class);
 
     static {
@@ -36,6 +38,9 @@ public class ModClientConfigs {
                         "SIMPLE : sphère sans shader, plus légère : ni éclairs, ni disparition par plaques.",
                         "BLOCS : les blocs qui arrêtent les joueurs et les projectiles, pour le débogage.")
                 .defineEnum("rendu", DomeStyle.AUTO);
+        INSIDE_OPACITY = BUILDER.comment(
+                        "Opacité du dôme quand on est dedans, pour qu'il ne gêne pas la vue : de 0, invisible, à 1, aussi opaque que de dehors.")
+                .defineInRange("opacite_interieure", 0.25, 0, 1);
 
         BUILDER.comment("Couleur du dôme selon le rang du sceau, au format #rrvvbb.").push("couleurs");
         String[] colors = {"#5fc8ff", "#3ee08f", "#ffc93c", "#ff5a3c", "#b96bff"};
