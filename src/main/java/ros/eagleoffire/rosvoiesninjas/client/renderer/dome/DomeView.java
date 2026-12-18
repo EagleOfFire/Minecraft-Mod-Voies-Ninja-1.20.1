@@ -26,12 +26,15 @@ record DomeView(Dome dome, Vec3 middle, float time, float rise, float fade, Vect
 
     static DomeView of(Dome dome, Collection<ClientDomes.Ripple> ripples, double gameTime, Vec3 camera) {
         float time = seconds(gameTime - dome.start());
-        float left = seconds(dome.end() - gameTime);
         int color = ModClientConfigs.domeColor(dome.rank());
         return new DomeView(dome, dome.middle().subtract(camera), time,
-                Mth.clamp(time / RISE_SECONDS, 0, 1), Mth.clamp(1 - left / FADE_SECONDS, 0, 1),
+                Mth.clamp(time / RISE_SECONDS, 0, 1), fade(dome, gameTime),
                 new Vector3f(color >> 16 & 255, color >> 8 & 255, color & 255).div(255),
                 ripples.stream().map(ripple -> new Vector4f(ripple.direction(), seconds(ripple.time() - dome.start()))).toList());
+    }
+
+    static float fade(Dome dome, double gameTime) {
+        return Mth.clamp(1 - seconds(dome.end() - gameTime) / FADE_SECONDS, 0, 1);
     }
 
     private static float seconds(double ticks) {

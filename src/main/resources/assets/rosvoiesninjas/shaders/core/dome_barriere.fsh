@@ -97,7 +97,7 @@ void main() {
     if (Fade > 0.0) {
         float left = noise(direction * 6.0 + Time * 0.2) - (Fade * 1.15 - 0.05);
         if (left < 0.0) discard;
-        burn = glow(left, 0.12) * 2.0;
+        burn = glow(left, 0.04);
     }
 
     // max: rounding can make it go just below 0, which has no power.
@@ -114,12 +114,16 @@ void main() {
 
     float ripples = ripple(Ripple0, direction) + ripple(Ripple1, direction) + ripple(Ripple2, direction) + ripple(Ripple3, direction);
 
-    float alpha = 0.10 + edge * 0.55 + mark * 0.42 + vein * 0.55 + ripples + front + burn;
-    if (!gl_FrontFacing) alpha *= 0.45;
-    alpha *= 1.0 - Fade * 0.5;
+    float side = gl_FrontFacing ? 1.0 : 0.45;
+    // Thin lines hide nothing: they stay brighter than the rest on the far side.
+    float lines = sqrt(side);
+    float alpha = (0.10 + edge * 0.55 + mark * 0.42 + vein * 0.55 + ripples + front) * side * (1.0 - Fade * 0.5);
 
     vec3 base = mix(Color, vec3(0.85, 0.93, 1.0), 0.35);
-    vec3 color = base * (0.75 + edge * 0.5) + vec3(0.9, 0.96, 1.0) * (mark * 0.6 + vein * 0.8 + front + burn + ripples * 0.5) * 0.6;
+    vec3 color = base * (0.75 + edge * 0.5) + vec3(0.9, 0.96, 1.0) * (mark * 0.6 + vein * 0.8 + front + ripples * 0.5) * 0.6;
+    // Only added to what is behind, which makes it paler: hence a deeper color.
+    vec3 light = Color * Color * burn * 1.1 * lines;
 
-    fragColor = linear_fog(vec4(color, clamp(alpha, 0.0, 0.95)), vertexDistance, FogStart, FogEnd, FogColor);
+    vec4 veil = linear_fog(vec4(color, clamp(alpha, 0.0, 0.95)), vertexDistance, FogStart, FogEnd, FogColor);
+    fragColor = vec4(min(veil.rgb, 1.0) * veil.a + light * linear_fog_fade(vertexDistance, FogStart, FogEnd), veil.a);
 }

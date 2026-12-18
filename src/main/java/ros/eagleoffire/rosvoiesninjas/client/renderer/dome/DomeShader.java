@@ -67,9 +67,12 @@ class DomeShader {
         }
 
         RenderSystem.setShaderTexture(0, DomeEmblems.TEXTURE);
+        // A shader sets the blending when it follows an opaque one: it does it here, before the one that is wanted.
+        shader.apply();
+        shader.clear();
         RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        // The shader multiplies its colors by their opacity itself, so that it can also add light to what is behind.
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         RenderSystem.enableDepthTest();
         // "Fabulous" graphics draw this stage on a layer of its own, then use its depth to place it in the world.
         RenderSystem.depthMask(Minecraft.useShaderTransparency());
