@@ -194,6 +194,8 @@ Elles demandent le niveau de permission 2 (opérateur).
 - **Évolutions du sensoriel :** le cahier des charges prévoit un prix en jetons et un palier, sans donner de valeurs. Un
   point suffit pour l'instant.
 - **Genjutsu, Médical :** on peut y investir des points, mais ils n'ont pas encore d'effet.
+- **Barrière et sorts MagicSpells :** un sort qui avance de plus d'un bloc par pas (`projectile-velocity` ×
+  `tick-interval` ÷ 20) peut sauter par-dessus le mur.
 
 ## Ressources
 
@@ -222,7 +224,7 @@ La version attendue est `evolution_version` dans `gradle.properties`. Sans ce ja
 ./gradlew.bat build
 ```
 
-Le jar est dans `build/libs/ROS-Voies-Ninjas-<version>.jar`.
+Le jar est dans `build/libs/ROS-Voies-Ninjas-<version>.jar`. Les tests de `src/test/java` sont lancés au passage.
 
 La version est calculée à chaque build, comme pour les autres mods ROS (Evolution, HUD, Extras, pont) :
 `0.2.<nombre de commits>`, par exemple `0.2.12`. Elle se retrouve dans le nom du jar et dans `mods.toml`. Le dernier

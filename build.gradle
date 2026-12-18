@@ -80,6 +80,13 @@ dependencies {
     if (file("libs/ROS-Evolution-${evolution_version}.jar").exists()) {
         implementation fg.deobf("blank:ROS-Evolution:${evolution_version}")
     }
+
+    testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
 }
 
 tasks.named('processResources', ProcessResources).configure {

@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.PushReaction;
+import ros.eagleoffire.rosvoiesninjas.dome.DomeShell;
 
 /**
  * A piece of the dome of a barrier seal: unbreakable, see-through and temporary. At the end, it puts back what it replaced.
@@ -39,8 +40,8 @@ public class DomeBlock extends HalfTransparentBlock implements EntityBlock {
     public static void raise(ServerLevel level, BlockPos center, int radius, int ticks) {
         long end = level.getGameTime() + ticks;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
-            boolean onSphere = Math.round(Math.sqrt(pos.distSqr(center))) == radius;
-            if (!onSphere || level.isOutsideBuildHeight(pos)) continue;
+            boolean inWall = DomeShell.contains(pos.getX() - center.getX(), pos.getY() - center.getY(), pos.getZ() - center.getZ(), radius);
+            if (!inWall || level.isOutsideBuildHeight(pos)) continue;
 
             BlockState replaced = level.getBlockState(pos);
             if (!replaced.hasBlockEntity()) {
