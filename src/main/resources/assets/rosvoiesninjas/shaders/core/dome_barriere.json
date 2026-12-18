@@ -1,0 +1,35 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "srcalpha",
+        "dstrgb": "1-srcalpha"
+    },
+    "vertex": "rosvoiesninjas:dome_barriere",
+    "fragment": "rosvoiesninjas:dome_barriere",
+    "attributes": [
+        "Position"
+    ],
+    "samplers": [
+        { "name": "Sampler0" }
+    ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "FogStart", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "FogEnd", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "FogColor", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 0.0 ] },
+        { "name": "FogShape", "type": "int", "count": 1, "values": [ 0 ] },
+        { "name": "CameraPos", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "Radius", "type": "float", "count": 1, "values": [ 3.0 ] },
+        { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Rise", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "Fade", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Color", "type": "float", "count": 3, "values": [ 1.0, 1.0, 1.0 ] },
+        { "name": "EmblemCount", "type": "int", "count": 1, "values": [ 18 ] },
+        { "name": "EmblemSize", "type": "float", "count": 1, "values": [ 0.65 ] },
+        { "name": "Ripple0", "type": "float", "count": 4, "values": [ 0.0, 1.0, 0.0, -99.0 ] },
+        { "name": "Ripple1", "type": "float", "count": 4, "values": [ 0.0, 1.0, 0.0, -99.0 ] },
+        { "name": "Ripple2", "type": "float", "count": 4, "values": [ 0.0, 1.0, 0.0, -99.0 ] },
+        { "name": "Ripple3", "type": "float", "count": 4, "values": [ 0.0, 1.0, 0.0, -99.0 ] }
+    ]
+}

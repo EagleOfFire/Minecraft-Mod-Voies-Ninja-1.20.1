@@ -26,9 +26,9 @@ public class ModClientConfigs {
                         "Après une modification : F3 + T dans le jeu, ou relancer le jeu.")
                 .push("barriere");
         DOME_STYLE = BUILDER.comment(
-                        "AUTO : blocs invisibles, pour qu'une sphère lisse prenne leur place.",
+                        "AUTO : sphère lisse avec tous ses effets.",
                         "BLOCS : les blocs qui arrêtent les joueurs et les projectiles, pour le débogage.")
-                .defineEnum("rendu", DomeStyle.BLOCS);
+                .defineEnum("rendu", DomeStyle.AUTO);
         BUILDER.pop();
     }
 

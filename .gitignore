@@ -30,5 +30,8 @@ deploy.properties
 # Third-party jars, such as ROS Evolution, copied by hand into libs/.
 libs
 
-# Textures, sounds and translations, kept out of git on purpose: only META-INF/mods.toml and pack.mcmeta are versioned.
-/src/main/resources/assets/
+# Textures, models, sounds and translations, kept out of git on purpose. The shaders are code: they are versioned.
+/src/main/resources/assets/*
+!/src/main/resources/assets/rosvoiesninjas/
+/src/main/resources/assets/rosvoiesninjas/*
+!/src/main/resources/assets/rosvoiesninjas/shaders/

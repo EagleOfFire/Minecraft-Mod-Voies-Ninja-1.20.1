@@ -100,7 +100,22 @@ prise dans une explosion ou privée du bloc qui la porte, elle explose.
   aveugle même son utilisateur.
 - **Stockage de chakra :** le chakra est le mana de MagicSpells. Sans ce plugin, un message le dit et l'objet est gardé.
 - **Barrière :** personne n'entre ni ne sort, même en creusant. Le dôme remplace ce qui est sur son passage, sauf les
-  blocs qui ont un contenu comme les coffres, et remet tout en place à la fin. Un deuxième sceau le prolonge.
+  blocs qui ont un contenu comme les coffres, et remet tout en place à la fin. Un deuxième sceau le prolonge. Voir
+  [Dôme de la barrière](#dôme-de-la-barrière).
+
+### Dôme de la barrière
+
+Le dôme est une sphère lisse, avec des emblèmes 結界. Il sort de terre en 0,6 s et se dissout pendant la
+dernière 1,5 s. Ce qui arrête les joueurs et les projectiles, ce sont des blocs invisibles : tous ceux que la sphère
+traverse.
+
+Chaque joueur règle son affichage dans `config/rosvoiesninjas/rosvoiesninjas-client.toml`. Après une modification,
+appuyer sur F3 + T, ou relancer le jeu.
+
+| `rendu` | Affichage |
+|---|---|
+| `AUTO` | La sphère avec tous ses effets |
+| `BLOCS` | Les blocs du mur, pour le débogage |
 
 ## Infiltration
 
@@ -200,16 +215,20 @@ Elles demandent le niveau de permission 2 (opérateur).
 ## Ressources
 
 Les textures, les modèles et les traductions (`src/main/resources/assets/rosvoiesninjas/`) ne sont pas dans git,
-volontairement, comme pour les autres mods ROS : le reste de `src/main/resources/` est versionné. Il faut les copier à
-cet endroit avant de compiler. Sans elles, le jar se construit quand même, mais les menus et les sceaux s'affichent
-avec la texture manquante (damier violet et noir) et les objets n'ont pas de nom.
+volontairement, comme pour les autres mods ROS : il faut les copier à cet endroit avant de compiler. Sinon, le jar se
+construit quand même, mais les menus, les sceaux et le dôme s'affichent avec la texture manquante (damier violet et
+noir) et les objets n'ont pas de nom.
+
+Le reste de `src/main/resources/` est versionné, y compris les shaders (`assets/rosvoiesninjas/shaders/`), qui sont du
+code.
 
 | Dossier | Contenu |
 |---|---|
 | `textures/gui/` | Images des menus, en 1920 × 1080. Elles pèsent environ 160 Mo, d'où la taille du jar |
 | `textures/item/` | Sceaux dans l'inventaire |
 | `textures/entity/` | Sceaux posés. Ne pas les mettre dans `textures/block/` : le jeu charge tout ce dossier dans l'image commune des blocs, qui deviendrait quatre fois plus grande |
-| `blockstates/`, `models/` | Dôme de la barrière, et objets |
+| `textures/barriere/` | Emblème du dôme, blanc : le jeu le teinte |
+| `blockstates/`, `models/` | Blocs du dôme, et objets |
 | `lang/` | Traductions en français (`fr_fr.json`) et en anglais (`en_us.json`) |
 
 ## ROS Evolution en développement

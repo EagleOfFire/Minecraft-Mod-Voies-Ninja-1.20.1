@@ -6,10 +6,13 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import ros.eagleoffire.rosvoiesninjas.client.Keybindings;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
+import ros.eagleoffire.rosvoiesninjas.client.renderer.dome.DomeRenderer;
 import ros.eagleoffire.rosvoiesninjas.client.renderer.entity.SceauRenderer;
 import ros.eagleoffire.rosvoiesninjas.config.ModClientConfigs;
 import ros.eagleoffire.rosvoiesninjas.entity.ModEntities;
@@ -24,6 +27,16 @@ public class ClientModHandler {
         event.register(Keybindings.INSTANCE.OpenFuinjutsuScreen);
         event.register(Keybindings.INSTANCE.OpenTechniquesScreen);
         Keybindings.INSTANCE.Techniques.values().forEach(event::register);
+    }
+
+    @SubscribeEvent
+    public static void setup(FMLClientSetupEvent event) {
+        DomeRenderer.setup(event);
+    }
+
+    @SubscribeEvent
+    public static void registerShaders(RegisterShadersEvent event) {
+        DomeRenderer.registerShader(event);
     }
 
     /** F3 + T reads the client config again too. The game then draws all the blocks again, those of the domes included. */
