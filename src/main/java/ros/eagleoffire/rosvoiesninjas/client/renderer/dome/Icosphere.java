@@ -33,6 +33,14 @@ record Icosphere(List<Vector3f> corners, int[] triangles) {
         return new Icosphere(corners, triangles);
     }
 
+    /** Whether the outside of the triangle that starts at this index is turned to a point, placed from the center. */
+    boolean isTurnedTo(int triangle, Vector3f point) {
+        Vector3f a = corners.get(triangles[triangle]), b = corners.get(triangles[triangle + 1]), c = corners.get(triangles[triangle + 2]);
+        // Volume of the tetrahedron between the triangle and the point: its sign tells the side.
+        float abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z, acx = c.x - a.x, acy = c.y - a.y, acz = c.z - a.z;
+        return (aby * acz - abz * acy) * (point.x - a.x) + (abz * acx - abx * acz) * (point.y - a.y) + (abx * acy - aby * acx) * (point.z - a.z) > 0;
+    }
+
     private static int[] subdivide(List<Vector3f> corners, int[] triangles) {
         Map<Long, Integer> middles = new HashMap<>();
         int[] smaller = new int[triangles.length * 4];

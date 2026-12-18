@@ -14,7 +14,7 @@ public class ModClientConfigs {
     public static final String FILE = ROSVoiesNinjas.MODID + "/" + ROSVoiesNinjas.MODID + "-client.toml";
 
     /** How the dome of a barrier seal is drawn. */
-    public enum DomeStyle { AUTO, BLOCS }
+    public enum DomeStyle { AUTO, SIMPLE, BLOCS }
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
@@ -26,7 +26,8 @@ public class ModClientConfigs {
                         "Après une modification : F3 + T dans le jeu, ou relancer le jeu.")
                 .push("barriere");
         DOME_STYLE = BUILDER.comment(
-                        "AUTO : sphère lisse avec tous ses effets.",
+                        "AUTO : sphère lisse avec tous ses effets. Pendant qu'un pack de shaders d'Oculus est actif, c'est la version SIMPLE.",
+                        "SIMPLE : sphère sans shader, plus légère : ni éclairs, ni disparition par plaques.",
                         "BLOCS : les blocs qui arrêtent les joueurs et les projectiles, pour le débogage.")
                 .defineEnum("rendu", DomeStyle.AUTO);
         BUILDER.pop();

@@ -114,7 +114,8 @@ appuyer sur F3 + T, ou relancer le jeu.
 
 | `rendu` | Affichage |
 |---|---|
-| `AUTO` | La sphère avec tous ses effets |
+| `AUTO` | La sphère avec tous ses effets. Quand un pack de shaders d'Oculus est actif, la version `SIMPLE` la remplace |
+| `SIMPLE` | La sphère sans shader, pour une carte graphique faible : ni éclairs, ni disparition par plaques |
 | `BLOCS` | Les blocs du mur, pour le débogage |
 
 ## Infiltration

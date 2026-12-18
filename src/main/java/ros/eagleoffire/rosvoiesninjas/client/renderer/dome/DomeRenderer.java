@@ -16,6 +16,7 @@ import ros.eagleoffire.rosvoiesninjas.block.ModBlocks;
 import ros.eagleoffire.rosvoiesninjas.client.ClientDomes;
 import ros.eagleoffire.rosvoiesninjas.config.ModClientConfigs;
 import ros.eagleoffire.rosvoiesninjas.dome.Dome;
+import ros.eagleoffire.rosvoiesninjas.config.ModClientConfigs.DomeStyle;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -41,9 +42,14 @@ public class DomeRenderer {
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || ClientDomes.get().isEmpty() || ModClientConfigs.showsDomeBlocks()) return;
 
+        boolean withShader = DomeShader.isAvailable() && ModClientConfigs.DOME_STYLE.get() == DomeStyle.AUTO && !ShaderPacks.inUse();
         for (DomeView view : visibleDomes(event)) {
             GroundSeal.draw(view, event.getPoseStack(), event.getProjectionMatrix());
-            if (DomeShader.isAvailable()) DomeShader.draw(view, event.getPoseStack().last().pose(), event.getProjectionMatrix());
+            if (withShader) {
+                DomeShader.draw(view, event.getPoseStack().last().pose(), event.getProjectionMatrix());
+            } else {
+                SimpleDome.draw(view, event.getPoseStack().last().pose());
+            }
         }
     }
 

@@ -25,4 +25,10 @@ class SmoothTexture extends SimpleTexture {
         image.upload(0, 0, 0, 0, 0, width, height, true, true, true, true);
         GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
     }
+
+    /** The render types of the game ask for sharp pixels. */
+    @Override
+    public void setFilter(boolean blur, boolean mipmap) {
+        super.setFilter(true, true);
+    }
 }
