@@ -94,11 +94,13 @@ class SimpleDome {
             Vector3f center = position(direction);
             Vector3f right = new Vector3f(0, 1, 0).cross(direction).normalize(half);
             Vector3f down = new Vector3f(right).cross(direction);
-            float light = direction.dot(center) < 0 ? 1 : view.farSide();
+            boolean near = direction.dot(center) < 0;
+            float light = near ? 1 : view.farSide();
             for (int j = 0; j < 4; j++) {
                 int u = j / 2, v = (j + 1) / 2 % 2;
                 Vector3f position = new Vector3f(center).fma(2 * u - 1, right).fma(2 * v - 1, down);
-                add(consumer, corner(position, color, 0.6F * visibility(direction)), light, u, v);
+                // Turned over on the far side, so that it can be read from there too.
+                add(consumer, corner(position, color, 0.6F * visibility(direction)), light, near ? u : 1 - u, v);
             }
         }
     }

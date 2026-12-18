@@ -63,6 +63,8 @@ float emblem(vec3 direction, vec3 dx, vec3 dy) {
         vec3 down = cross(right, center);
         vec2 place = vec2(dot(direction, right), dot(direction, down)) / EmblemSize + 0.5;
         if (all(greaterThan(place, vec2(0.0))) && all(lessThan(place, vec2(1.0)))) {
+            // Turned over on the far side, so that it can be read from there too.
+            if (!gl_FrontFacing) place.x = 1.0 - place.x;
             return textureGrad(Sampler0, place, vec2(dot(dx, right), dot(dx, down)) / EmblemSize, vec2(dot(dy, right), dot(dy, down)) / EmblemSize).a;
         }
     }
