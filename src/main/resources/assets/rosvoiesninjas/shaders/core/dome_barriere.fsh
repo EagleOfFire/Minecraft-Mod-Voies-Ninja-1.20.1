@@ -139,7 +139,7 @@ void main() {
     float lines = sqrt(side);
     float alpha = ((0.10 + edge * 0.55 + mark * 0.42 + ripples + front) * side + core * 0.9 * lines) * (1.0 - Fade * 0.5);
 
-    vec3 base = mix(Color, vec3(0.85, 0.93, 1.0), 0.35);
+    vec3 base = mix(Color, vec3(0.85, 0.93, 1.0), 0.2);
     vec3 color = base * (0.75 + edge * 0.5) + vec3(0.9, 0.96, 1.0) * (mark * 0.6 + core * 1.2 + front + ripples * 0.5) * 0.6;
     // Only added to what is behind, which makes it paler: hence a deeper color.
     vec3 light = Color * Color * (halo * 0.5 + burn * 1.1) * lines;

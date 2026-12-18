@@ -39,7 +39,7 @@ class SimpleDome {
     private SimpleDome(DomeView view, Matrix4f worldToCamera) {
         this.view = view;
         this.worldToCamera = worldToCamera;
-        this.tint = new Vector3f(view.color()).lerp(PALE, 0.35F);
+        this.tint = new Vector3f(view.color()).lerp(PALE, 0.2F);
         this.normal = worldToCamera.transformDirection(new Vector3f(0, 1, 0));
     }
 
