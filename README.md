@@ -106,8 +106,9 @@ prise dans une explosion ou privée du bloc qui la porte, elle explose.
 ### Dôme de la barrière
 
 Le dôme est une sphère lisse de la couleur du rang, avec des emblèmes 結界 et un cercle de glyphes au sol. Il sort de
-terre en 0,6 s et se dissout pendant la dernière 1,5 s. Ce qui arrête les joueurs et les projectiles, ce sont des blocs
-invisibles : tous ceux que la sphère traverse.
+terre en 0,6 s et se dissout pendant la dernière 1,5 s. Ce qui arrête les joueurs et les projectiles, ce sont des
+blocs : tous ceux que la sphère traverse. Ils sont invisibles dans l'air et dans l'eau, et gardent ailleurs l'aspect de
+ce qu'ils remplacent : le terrain ne change pas.
 
 Chaque joueur règle son affichage dans `config/rosvoiesninjas/rosvoiesninjas-client.toml`. Après une modification,
 appuyer sur F3 + T, ou relancer le jeu.

@@ -1,10 +1,14 @@
 package ros.eagleoffire.rosvoiesninjas.handler;
 
+import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -12,6 +16,9 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import ros.eagleoffire.rosvoiesninjas.client.Keybindings;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
+import ros.eagleoffire.rosvoiesninjas.block.DomeBlockEntity;
+import ros.eagleoffire.rosvoiesninjas.block.ModBlocks;
+import ros.eagleoffire.rosvoiesninjas.client.renderer.dome.DomeModel;
 import ros.eagleoffire.rosvoiesninjas.client.renderer.dome.DomeRenderer;
 import ros.eagleoffire.rosvoiesninjas.client.renderer.entity.SceauRenderer;
 import ros.eagleoffire.rosvoiesninjas.config.ModClientConfigs;
@@ -37,6 +44,20 @@ public class ClientModHandler {
     @SubscribeEvent
     public static void registerShaders(RegisterShadersEvent event) {
         DomeRenderer.registerShader(event);
+    }
+
+    @SubscribeEvent
+    public static void wrapDomeModels(ModelEvent.ModifyBakingResult event) {
+        for (BlockState state : ModBlocks.DOME.get().getStateDefinition().getPossibleStates()) {
+            event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new DomeModel(model));
+        }
+    }
+
+    /** A piece of dome that keeps the look of grass or leaves also keeps their color, which depends on the biome. */
+    @SubscribeEvent
+    public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tintIndex) -> level != null && pos != null && level.getBlockEntity(pos) instanceof DomeBlockEntity piece
+                ? event.getBlockColors().getColor(piece.getReplaced(), level, pos, tintIndex) : -1, ModBlocks.DOME.get());
     }
 
     /** F3 + T reads the client config again too. The game then draws all the blocks again, those of the domes included. */

@@ -37,6 +37,12 @@ public class DomeBlockEntity extends BlockEntity {
         this.setChanged();
     }
 
+    /** For the players who load the chunk while the dome is there: they never saw what it replaced. */
+    @Override
+    public CompoundTag getUpdateTag() {
+        return this.getBlockState().getValue(DomeBlock.LOOK) == DomeBlock.Look.NONE ? super.getUpdateTag() : this.saveWithoutMetadata();
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);

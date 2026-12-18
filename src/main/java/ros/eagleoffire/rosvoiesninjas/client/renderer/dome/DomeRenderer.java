@@ -2,6 +2,8 @@ package ros.eagleoffire.rosvoiesninjas.client.renderer.dome;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -21,7 +23,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Draws the domes as smooth spheres. Their blocks, which stop the players and the projectiles, are invisible. */
+/** Draws the domes as smooth spheres. Their blocks, which stop the players and the projectiles, are invisible in the air. */
 @Mod.EventBusSubscriber(modid = ROSVoiesNinjas.MODID, value = Dist.CLIENT)
 public class DomeRenderer {
     public static void registerShader(RegisterShadersEvent event) {
@@ -73,9 +75,7 @@ public class DomeRenderer {
     /** Looking at a dome must not draw the outline of one of its invisible blocks. */
     @SubscribeEvent
     public static void onHighlight(RenderHighlightEvent.Block event) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (!ModClientConfigs.showsDomeBlocks() && minecraft.level.getBlockState(event.getTarget().getBlockPos()).is(ModBlocks.DOME.get())) {
-            event.setCanceled(true);
-        }
+        BlockState target = Minecraft.getInstance().level.getBlockState(event.getTarget().getBlockPos());
+        if (target.is(ModBlocks.DOME.get()) && target.getRenderShape() == RenderShape.INVISIBLE) event.setCanceled(true);
     }
 }
