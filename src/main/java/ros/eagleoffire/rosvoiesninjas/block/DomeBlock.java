@@ -17,7 +17,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.PushReaction;
 import ros.eagleoffire.rosvoiesninjas.config.ModClientConfigs;
+import ros.eagleoffire.rosvoiesninjas.dome.Dome;
 import ros.eagleoffire.rosvoiesninjas.dome.DomeShell;
+import ros.eagleoffire.rosvoiesninjas.dome.Domes;
+import ros.eagleoffire.rosvoiesninjas.sceau.SceauRank;
 
 /**
  * A piece of the dome of a barrier seal: unbreakable, invisible and temporary. At the end, it puts back what it replaced.
@@ -40,8 +43,9 @@ public class DomeBlock extends HalfTransparentBlock implements EntityBlock {
      * Raises a sphere around the block at {@code center}. It replaces everything on its way, the ground included, so that
      * nobody digs their way out. Only the blocks with contents stay, such as chests. An older dome there lasts longer.
      */
-    public static void raise(ServerLevel level, BlockPos center, int radius, int ticks) {
-        long end = level.getGameTime() + ticks;
+    public static void raise(ServerLevel level, BlockPos center, SceauRank rank, int radius, int ticks) {
+        long start = level.getGameTime();
+        long end = start + ticks;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
             boolean inWall = DomeShell.contains(pos.getX() - center.getX(), pos.getY() - center.getY(), pos.getZ() - center.getZ(), radius);
             if (!inWall || level.isOutsideBuildHeight(pos)) continue;
@@ -54,6 +58,7 @@ public class DomeBlock extends HalfTransparentBlock implements EntityBlock {
             }
             if (level.getBlockEntity(pos) instanceof DomeBlockEntity dome) dome.lastUntil(end);
         }
+        Domes.add(level, new Dome(center.immutable(), radius, rank, start, end));
     }
 
     /** Each client draws a smooth sphere instead, and only shows the blocks if its config asks for them. */

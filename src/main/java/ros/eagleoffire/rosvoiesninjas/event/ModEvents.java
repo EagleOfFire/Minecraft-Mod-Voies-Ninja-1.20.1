@@ -21,6 +21,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.commands.VoiesNinjasCommand;
+import ros.eagleoffire.rosvoiesninjas.dome.Domes;
 import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauExplosifEntity;
 import ros.eagleoffire.rosvoiesninjas.items.SceauItem;
 import ros.eagleoffire.rosvoiesninjas.networking.ModMessages;
@@ -127,10 +128,12 @@ public class ModEvents {
         }
     }
 
+    /** Also called when a player changes dimension: they need what the new one contains. */
     @SubscribeEvent
     public static void onPlayerJoinWorld(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             ModMessages.sync(player);
+            Domes.sync(player);
         }
     }
 }

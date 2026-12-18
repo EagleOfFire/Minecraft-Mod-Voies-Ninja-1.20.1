@@ -109,6 +109,12 @@ public class ModMessages {
                 .encoder(WaveS2CPacket::toBytes)
                 .consumerMainThread(WaveS2CPacket::handle)
                 .add();
+
+        INSTANCE.messageBuilder(DomesS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(DomesS2CPacket::new)
+                .encoder(DomesS2CPacket::toBytes)
+                .consumerMainThread(DomesS2CPacket::handle)
+                .add();
     }
 
     public static <MSG> void sendToServer(MSG message) {

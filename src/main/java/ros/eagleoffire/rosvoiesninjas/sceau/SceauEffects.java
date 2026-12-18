@@ -50,7 +50,7 @@ public class SceauEffects {
         ModCommonConfigs.Barriere config = ModCommonConfigs.BARRIERE.get(rank);
         if (MagicSpellsCommands.castAs(player, config.spell().get())) return true;
 
-        DomeBlock.raise(player.serverLevel(), player.blockPosition(), config.radius().get(), config.seconds().get() * 20);
+        DomeBlock.raise(player.serverLevel(), player.blockPosition(), rank, config.radius().get(), config.seconds().get() * 20);
         player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.2F);
         return true;
     }
