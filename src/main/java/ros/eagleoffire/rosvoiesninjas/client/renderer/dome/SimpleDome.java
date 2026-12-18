@@ -69,7 +69,7 @@ class SimpleDome {
 
     private void addVeil(VertexConsumer consumer) {
         Corner[] corners = SPHERE.corners().stream().map(this::veilCorner).toArray(Corner[]::new);
-        Vector3f camera = view.middle().toVector3f().div(-view.radius());
+        Vector3f camera = view.middle().toVector3f().div(-view.drawnRadius());
         int[] triangles = SPHERE.triangles();
         for (int i = 0; i < triangles.length; i += 3) {
             float light = SPHERE.isTurnedTo(i, camera) ? 1 : FAR_SIDE;
@@ -89,7 +89,7 @@ class SimpleDome {
 
     private void addEmblems(VertexConsumer consumer) {
         int count = DomeEmblems.count(view.radius());
-        float half = DomeEmblems.size(count) * view.radius() / 2;
+        float half = DomeEmblems.size(count) * view.drawnRadius() / 2;
         Vector3f color = new Vector3f(tint).lerp(WHITE, 0.5F);
         for (int i = 0; i < count; i++) {
             Vector3f direction = DomeEmblems.direction(i, count);
@@ -106,7 +106,7 @@ class SimpleDome {
     }
 
     private Vector3f position(Vector3f direction) {
-        return view.middle().toVector3f().fma(view.radius(), direction);
+        return view.middle().toVector3f().fma(view.drawnRadius(), direction);
     }
 
     private Corner corner(Vector3f position, Vector3f color, float alpha) {

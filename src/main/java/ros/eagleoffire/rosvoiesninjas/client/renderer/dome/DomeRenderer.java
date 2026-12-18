@@ -64,7 +64,7 @@ public class DomeRenderer {
         List<DomeView> views = new ArrayList<>();
         ClientDomes.get().forEach((dome, ripples) -> {
             if (now < dome.start() || now >= dome.end()
-                    || dome.middle().distanceTo(camera) > renderDistance + dome.radius()
+                    || dome.middle().distanceTo(camera) > renderDistance + dome.drawnRadius()
                     || !event.getFrustum().isVisible(new AABB(dome.center()).inflate(dome.radius()))) return;
             views.add(DomeView.of(dome, ripples, now, camera));
         });

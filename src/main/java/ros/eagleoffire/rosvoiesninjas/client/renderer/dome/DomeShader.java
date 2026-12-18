@@ -55,7 +55,7 @@ class DomeShader {
         int emblems = DomeEmblems.count(view.radius());
         Vec3 camera = view.middle().reverse();
         shader.safeGetUniform("CameraPos").set((float) camera.x, (float) camera.y, (float) camera.z);
-        shader.safeGetUniform("Radius").set((float) view.radius());
+        shader.safeGetUniform("Radius").set(view.drawnRadius());
         shader.safeGetUniform("Time").set(view.time());
         shader.safeGetUniform("Rise").set(view.rise());
         shader.safeGetUniform("Fade").set(view.fade());

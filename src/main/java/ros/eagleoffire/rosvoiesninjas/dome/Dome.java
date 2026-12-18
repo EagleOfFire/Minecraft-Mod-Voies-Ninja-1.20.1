@@ -23,6 +23,11 @@ public record Dome(BlockPos center, int radius, SceauRank rank, long start, long
         return tag;
     }
 
+    /** The blocks of the wall stick out of the sphere that they follow: the one that is drawn is a little bigger, to match them. */
+    public float drawnRadius() {
+        return radius + 0.5F;
+    }
+
     /** Center of the sphere. */
     public Vec3 middle() {
         return Vec3.atCenterOf(center);

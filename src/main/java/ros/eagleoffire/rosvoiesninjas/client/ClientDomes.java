@@ -8,6 +8,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Vector3f;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
+import ros.eagleoffire.rosvoiesninjas.client.renderer.dome.DomeSparks;
 import ros.eagleoffire.rosvoiesninjas.dome.Dome;
 
 import java.util.ArrayDeque;
@@ -40,9 +41,12 @@ public class ClientDomes {
 
     /** The oldest ripple leaves its place to the new one. */
     public static void ripple(BlockPos center, int radius, Vector3f direction) {
-        Deque<Ripple> ripples = ripplesAt(center, radius);
-        if (ripples.size() == MAX_RIPPLES) ripples.removeFirst();
-        ripples.addLast(new Ripple(direction, Minecraft.getInstance().level.getGameTime()));
+        domes.forEach((dome, ripples) -> {
+            if (!dome.isAt(center, radius)) return;
+            if (ripples.size() == MAX_RIPPLES) ripples.removeFirst();
+            ripples.addLast(new Ripple(direction, Minecraft.getInstance().level.getGameTime()));
+            DomeSparks.burst(dome, direction);
+        });
     }
 
     private static Deque<Ripple> ripplesAt(BlockPos center, int radius) {

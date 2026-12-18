@@ -121,8 +121,10 @@ appuyer sur F3 + T, ou relancer le jeu.
 
 La section `couleurs` du même fichier donne la couleur de chaque rang.
 
-Un impact fait onduler le dôme. Tout passe par `DomeImpacts.hit(level, position)`, côté serveur : les projectiles du jeu
-l'appellent déjà, pas encore les sorts MagicSpells (voir [Limites connues](#limites-connues)).
+Un impact fait onduler le dôme et jaillir des étincelles. Tout passe par `DomeImpacts.hit(level, position)`, côté
+serveur : les projectiles du jeu l'appellent déjà, pas encore les sorts à particules de MagicSpells (voir
+[Limites connues](#limites-connues)). Un projectile du jeu disparaît juste après son impact, sauf le trident, que son
+lanceur perdrait. Un sort MagicSpells qui tire un vrai projectile lance donc toujours son sort au sol.
 
 ## Infiltration
 
@@ -216,9 +218,9 @@ Elles demandent le niveau de permission 2 (opérateur).
 - **Évolutions du sensoriel :** le cahier des charges prévoit un prix en jetons et un palier, sans donner de valeurs. Un
   point suffit pour l'instant.
 - **Genjutsu, Médical :** on peut y investir des points, mais ils n'ont pas encore d'effet.
-- **Barrière et sorts MagicSpells :** un sort ne fait pas onduler le dôme, parce que Magic Bridge ne transmet pas ses
-  impacts. Un sort qui avance de plus d'un bloc par pas (`projectile-velocity` × `tick-interval` ÷ 20) peut sauter
-  par-dessus le mur.
+- **Barrière et sorts MagicSpells :** un sort à particules ne fait pas onduler le dôme, parce que Magic Bridge ne
+  transmet pas ses impacts. S'il avance de plus d'un bloc par pas (`projectile-velocity` × `tick-interval` ÷ 20), il
+  peut sauter par-dessus le mur.
 
 ## Ressources
 

@@ -41,7 +41,12 @@ record DomeView(Dome dome, Vec3 middle, float time, float rise, float fade, Vect
         return (float) (ticks / 20);
     }
 
+    /** Of the seal: it sets the number of emblems and the size of the circle on the ground. */
     int radius() {
         return dome.radius();
+    }
+
+    float drawnRadius() {
+        return dome.drawnRadius();
     }
 }

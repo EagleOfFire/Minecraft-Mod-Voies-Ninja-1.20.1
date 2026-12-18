@@ -134,12 +134,12 @@ public class ModEvents {
         }
     }
 
-    /** Runs last: another mod can make the projectile go through. The spells of MagicSpells are not projectiles of the game. */
+    /** Runs last: another mod can make the projectile go through. The particle projectiles of MagicSpells do not come here. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onProjectileImpact(ProjectileImpactEvent event) {
         if (event.getProjectile().level() instanceof ServerLevel level && event.getRayTraceResult() instanceof BlockHitResult hit
                 && level.getBlockState(hit.getBlockPos()).is(ModBlocks.DOME.get())) {
-            DomeImpacts.hit(level, hit.getLocation());
+            DomeImpacts.stop(level, event.getProjectile(), hit.getLocation());
         }
     }
 
