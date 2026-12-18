@@ -23,12 +23,17 @@ import ros.eagleoffire.rosvoiesninjas.dome.Domes;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauRank;
 
 /**
- * A piece of the dome of a barrier seal: unbreakable, invisible and temporary. At the end, it puts back what it replaced.
- * The end is a scheduled tick, saved with the chunk: a restart of the server does not leave domes behind.
+ * A piece of the dome of a barrier seal: unbreakable, invisible and temporary. At the end, it puts back what it replaced,
+ * even after a restart of the server.
  */
 public class DomeBlock extends HalfTransparentBlock implements EntityBlock {
     /** Changes the block without any effect on its neighbours, so that plants and water around the dome do not move. */
     private static final int SILENT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    /**
+     * Ticks between two checks of the end. A scheduled tick is saved with the time that was left when the chunk was saved: a
+     * single one at the end would come too late after a restart, or after a while without anybody around.
+     */
+    private static final int CHECK_INTERVAL = 20;
 
     public DomeBlock() {
         super(BlockBehaviour.Properties.of()
@@ -53,7 +58,7 @@ public class DomeBlock extends HalfTransparentBlock implements EntityBlock {
             BlockState replaced = level.getBlockState(pos);
             if (!replaced.hasBlockEntity()) {
                 level.setBlock(pos, ModBlocks.DOME.get().defaultBlockState(), SILENT);
-                level.scheduleTick(pos, ModBlocks.DOME.get(), ticks);
+                level.scheduleTick(pos, ModBlocks.DOME.get(), Math.min(ticks, CHECK_INTERVAL));
                 if (level.getBlockEntity(pos) instanceof DomeBlockEntity dome) dome.setReplaced(replaced);
             }
             if (level.getBlockEntity(pos) instanceof DomeBlockEntity dome) dome.lastUntil(end);
@@ -84,7 +89,7 @@ public class DomeBlock extends HalfTransparentBlock implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof DomeBlockEntity dome)) return;
         long ticksLeft = dome.getEnd() - level.getGameTime();
         if (ticksLeft > 0) {
-            level.scheduleTick(pos, this, (int) ticksLeft);
+            level.scheduleTick(pos, this, (int) Math.min(ticksLeft, CHECK_INTERVAL));
         } else {
             level.setBlock(pos, dome.getReplaced(), SILENT);
         }
