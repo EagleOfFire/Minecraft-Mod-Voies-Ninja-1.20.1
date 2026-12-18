@@ -1,6 +1,7 @@
 package ros.eagleoffire.rosvoiesninjas.client.renderer.dome;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -29,7 +30,9 @@ public class DomeRenderer {
 
     public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            Minecraft.getInstance().getTextureManager().register(DomeEmblems.TEXTURE, new SmoothTexture(DomeEmblems.TEXTURE));
+            TextureManager textures = Minecraft.getInstance().getTextureManager();
+            textures.register(DomeEmblems.TEXTURE, new SmoothTexture(DomeEmblems.TEXTURE));
+            textures.register(GroundSeal.TEXTURE, new SmoothTexture(GroundSeal.TEXTURE));
         });
     }
 
@@ -39,6 +42,7 @@ public class DomeRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || ClientDomes.get().isEmpty() || ModClientConfigs.showsDomeBlocks()) return;
 
         for (DomeView view : visibleDomes(event)) {
+            GroundSeal.draw(view, event.getPoseStack(), event.getProjectionMatrix());
             if (DomeShader.isAvailable()) DomeShader.draw(view, event.getPoseStack().last().pose(), event.getProjectionMatrix());
         }
     }

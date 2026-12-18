@@ -105,9 +105,9 @@ prise dans une explosion ou privée du bloc qui la porte, elle explose.
 
 ### Dôme de la barrière
 
-Le dôme est une sphère lisse, avec des emblèmes 結界. Il sort de terre en 0,6 s et se dissout pendant la
-dernière 1,5 s. Ce qui arrête les joueurs et les projectiles, ce sont des blocs invisibles : tous ceux que la sphère
-traverse.
+Le dôme est une sphère lisse, avec des emblèmes 結界 et un cercle de glyphes au sol. Il sort de
+terre en 0,6 s et se dissout pendant la dernière 1,5 s. Ce qui arrête les joueurs et les projectiles, ce sont des blocs
+invisibles : tous ceux que la sphère traverse.
 
 Chaque joueur règle son affichage dans `config/rosvoiesninjas/rosvoiesninjas-client.toml`. Après une modification,
 appuyer sur F3 + T, ou relancer le jeu.
@@ -227,7 +227,7 @@ code.
 | `textures/gui/` | Images des menus, en 1920 × 1080. Elles pèsent environ 160 Mo, d'où la taille du jar |
 | `textures/item/` | Sceaux dans l'inventaire |
 | `textures/entity/` | Sceaux posés. Ne pas les mettre dans `textures/block/` : le jeu charge tout ce dossier dans l'image commune des blocs, qui deviendrait quatre fois plus grande |
-| `textures/barriere/` | Emblème du dôme, blanc : le jeu le teinte |
+| `textures/barriere/` | Emblème du dôme et cercle au sol, blancs : le jeu les teinte |
 | `blockstates/`, `models/` | Blocs du dôme, et objets |
 | `lang/` | Traductions en français (`fr_fr.json`) et en anglais (`en_us.json`) |
 
