@@ -4,20 +4,23 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HalfTransparentBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.PushReaction;
+import ros.eagleoffire.rosvoiesninjas.config.ModClientConfigs;
 import ros.eagleoffire.rosvoiesninjas.dome.DomeShell;
 
 /**
- * A piece of the dome of a barrier seal: unbreakable, see-through and temporary. At the end, it puts back what it replaced.
+ * A piece of the dome of a barrier seal: unbreakable, invisible and temporary. At the end, it puts back what it replaced.
  * The end is a scheduled tick, saved with the chunk: a restart of the server does not leave domes behind.
  */
 public class DomeBlock extends HalfTransparentBlock implements EntityBlock {
@@ -51,6 +54,24 @@ public class DomeBlock extends HalfTransparentBlock implements EntityBlock {
             }
             if (level.getBlockEntity(pos) instanceof DomeBlockEntity dome) dome.lastUntil(end);
         }
+    }
+
+    /** Each client draws a smooth sphere instead, and only shows the blocks if its config asks for them. */
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return ModClientConfigs.showsDomeBlocks() ? RenderShape.MODEL : RenderShape.INVISIBLE;
+    }
+
+    /** The daylight goes through, as for the barrier block of the game. */
+    @Override
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return true;
+    }
+
+    /** An invisible block does not darken the corners of its neighbours. */
+    @Override
+    public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        return 1.0F;
     }
 
     @Override

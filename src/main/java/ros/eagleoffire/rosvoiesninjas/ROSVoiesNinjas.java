@@ -10,6 +10,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import ros.eagleoffire.rosvoiesninjas.block.ModBlocks;
+import ros.eagleoffire.rosvoiesninjas.config.ModClientConfigs;
 import ros.eagleoffire.rosvoiesninjas.config.ModCommonConfigs;
 import ros.eagleoffire.rosvoiesninjas.entity.ModEntities;
 import ros.eagleoffire.rosvoiesninjas.items.ModCreativeModTabs;
@@ -26,6 +27,7 @@ public class ROSVoiesNinjas {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ModCommonConfigs.SPEC, MODID + "/" + MODID + "-common.toml");
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ModClientConfigs.SPEC, ModClientConfigs.FILE);
 
         ModBlocks.register(modEventBus);
         ModCreativeModTabs.register(modEventBus);

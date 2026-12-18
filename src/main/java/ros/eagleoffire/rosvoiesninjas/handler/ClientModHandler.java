@@ -1,14 +1,17 @@
 package ros.eagleoffire.rosvoiesninjas.handler;
 
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ros.eagleoffire.rosvoiesninjas.client.Keybindings;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.client.renderer.entity.SceauRenderer;
+import ros.eagleoffire.rosvoiesninjas.config.ModClientConfigs;
 import ros.eagleoffire.rosvoiesninjas.entity.ModEntities;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauRank;
 import ros.eagleoffire.rosvoiesninjas.sceau.SceauType;
@@ -21,6 +24,12 @@ public class ClientModHandler {
         event.register(Keybindings.INSTANCE.OpenFuinjutsuScreen);
         event.register(Keybindings.INSTANCE.OpenTechniquesScreen);
         Keybindings.INSTANCE.Techniques.values().forEach(event::register);
+    }
+
+    /** F3 + T reads the client config again too. The game then draws all the blocks again, those of the domes included. */
+    @SubscribeEvent
+    public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) resources -> ModClientConfigs.reload());
     }
 
     /** Without a renderer, an entity crashes the client as soon as it comes into view. */
