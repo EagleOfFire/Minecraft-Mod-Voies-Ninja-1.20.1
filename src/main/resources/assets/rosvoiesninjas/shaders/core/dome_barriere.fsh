@@ -6,6 +6,7 @@
 
 uniform sampler2D Sampler0;   // Emblem, white on transparent
 
+uniform float Radius;         // In blocks
 uniform float Time;           // Seconds since the dome was raised
 uniform float Rise;           // From 0 to 1 while it comes out of the ground
 uniform float Fade;           // From 0 to 1 while it falls apart
@@ -84,9 +85,31 @@ float ripple(vec4 impact, vec3 direction) {
     return glow(abs(angle - age * 1.6), 0.18) * (1.0 - age / 1.6) * 1.6;
 }
 
+// Sharp corners, from 0 to 0.5 on each axis.
+vec3 zigzag(vec3 p) {
+    return abs(fract(p.yzx + abs(fract(p.zxy) - 0.5)) - 0.5);
+}
+
+// A line of constant width where the value is 0. pixel: size of a pixel of the screen there, in blocks.
+float arc(float value, float pixel) {
+    float gap = abs(value) / max(length(vec2(dFdx(value), dFdy(value))), 0.0001) * pixel;
+    float width = max(0.007, pixel * 0.6);
+    return 1.0 - smoothstep(width - pixel * 0.6, width + pixel * 0.6, gap);
+}
+
 void main() {
     vec3 direction = normalize(outward);
     vec3 dx = dFdx(direction), dy = dFdy(direction);
+
+    // Electric arcs: the lines of a twisted noise, which jump and flicker. Here, because dFdx does not work after a discard.
+    float tick = floor(Time * 9.0);
+    float pixel = min(length(dx), length(dy)) * Radius;
+    vec3 jagged = zigzag(direction * 7.0 + tick * 0.31) * 0.16 + zigzag(direction * 17.0 - tick * 0.17) * 0.07;
+    vec3 twisted = direction * 3.2 + noise(direction * 2.0 + Time * 0.05) * 1.3 + jagged;
+    float wide = noise(twisted) - 0.5, thin = noise(twisted * 2.1 + 7.0) - 0.5;
+    float flicker = smoothstep(0.1, 0.9, noise(vec3(tick * 0.4, direction.xy * 3.0))) * 0.8 + 0.2;
+    float core = max(arc(wide, pixel), arc(thin, pixel) * 0.5) * flicker;
+    float halo = (exp(-abs(wide) * 18.0) + exp(-abs(thin) * 24.0) * 0.4) * flicker;
 
     // It comes out of the ground from the bottom to the top, behind a bright front.
     float front = 0.0;
@@ -109,24 +132,17 @@ void main() {
 
     float mark = emblem(direction, dx, dy);
 
-    // Electric veins: the ridges of a twisted noise, which flicker.
-    vec3 twisted = direction * 3.2 + vec3(noise(direction * 2.0 + Time * 0.05)) * 1.3;
-    float wide = 1.0 - abs(noise(twisted) * 2.0 - 1.0);
-    float thin = 1.0 - abs(noise(twisted * 2.1 + 7.0) * 2.0 - 1.0);
-    float flicker = 0.55 + 0.45 * noise(vec3(floor(Time * 9.0), direction.xy * 3.0));
-    float vein = (pow(wide, 26.0) + pow(thin, 34.0) * 0.7) * flicker;
-
     float ripples = ripple(Ripple0, direction) + ripple(Ripple1, direction) + ripple(Ripple2, direction) + ripple(Ripple3, direction);
 
     float side = gl_FrontFacing ? 1.0 : FarSide;
     // Thin lines hide nothing: they stay brighter than the rest on the far side.
     float lines = sqrt(side);
-    float alpha = (0.10 + edge * 0.55 + mark * 0.42 + vein * 0.55 + ripples + front) * side * (1.0 - Fade * 0.5);
+    float alpha = ((0.10 + edge * 0.55 + mark * 0.42 + ripples + front) * side + core * 0.9 * lines) * (1.0 - Fade * 0.5);
 
     vec3 base = mix(Color, vec3(0.85, 0.93, 1.0), 0.35);
-    vec3 color = base * (0.75 + edge * 0.5) + vec3(0.9, 0.96, 1.0) * (mark * 0.6 + vein * 0.8 + front + ripples * 0.5) * 0.6;
+    vec3 color = base * (0.75 + edge * 0.5) + vec3(0.9, 0.96, 1.0) * (mark * 0.6 + core * 1.2 + front + ripples * 0.5) * 0.6;
     // Only added to what is behind, which makes it paler: hence a deeper color.
-    vec3 light = Color * Color * burn * 1.1 * lines;
+    vec3 light = Color * Color * (halo * 0.5 + burn * 1.1) * lines;
 
     vec4 veil = linear_fog(vec4(color, clamp(alpha, 0.0, 0.95)), vertexDistance, FogStart, FogEnd, FogColor);
     fragColor = vec4(min(veil.rgb, 1.0) * veil.a + light * linear_fog_fade(vertexDistance, FogStart, FogEnd), veil.a);
