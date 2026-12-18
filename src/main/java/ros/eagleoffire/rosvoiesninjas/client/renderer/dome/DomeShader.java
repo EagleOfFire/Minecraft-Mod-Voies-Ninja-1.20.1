@@ -16,15 +16,18 @@ import net.minecraftforge.client.event.RegisterShadersEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.lwjgl.opengl.GL11;
 import org.slf4j.Logger;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
+import ros.eagleoffire.rosvoiesninjas.client.ClientDomes;
 
 import java.io.IOException;
 
 /** Draws a dome with the shader of the mod, in assets/rosvoiesninjas/shaders/core. */
 class DomeShader {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Vector4f NO_RIPPLE = new Vector4f(0, 1, 0, -99);
 
     @Nullable
     private static ShaderInstance shader;
@@ -59,6 +62,9 @@ class DomeShader {
         shader.safeGetUniform("Color").set(view.color());
         shader.safeGetUniform("EmblemCount").set(emblems);
         shader.safeGetUniform("EmblemSize").set(DomeEmblems.size(emblems));
+        for (int i = 0; i < ClientDomes.MAX_RIPPLES; i++) {
+            shader.safeGetUniform("Ripple" + i).set(i < view.ripples().size() ? view.ripples().get(i) : NO_RIPPLE);
+        }
 
         RenderSystem.setShaderTexture(0, DomeEmblems.TEXTURE);
         RenderSystem.enableBlend();

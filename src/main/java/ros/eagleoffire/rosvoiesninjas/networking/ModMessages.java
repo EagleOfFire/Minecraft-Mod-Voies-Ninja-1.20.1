@@ -115,6 +115,12 @@ public class ModMessages {
                 .encoder(DomesS2CPacket::toBytes)
                 .consumerMainThread(DomesS2CPacket::handle)
                 .add();
+
+        INSTANCE.messageBuilder(DomeImpactS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(DomeImpactS2CPacket::new)
+                .encoder(DomeImpactS2CPacket::toBytes)
+                .consumerMainThread(DomeImpactS2CPacket::handle)
+                .add();
     }
 
     public static <MSG> void sendToServer(MSG message) {
@@ -128,6 +134,10 @@ public class ModMessages {
     /** Sends to those who can see the player, and to the player. */
     public static <MSG> void sendToTrackers(MSG message, ServerPlayer player) {
         INSTANCE.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), message);
+    }
+
+    public static <MSG> void sendAround(MSG message, PacketDistributor.TargetPoint place) {
+        INSTANCE.send(PacketDistributor.NEAR.with(() -> place), message);
     }
 
     /** Sends a player what their menus need. */

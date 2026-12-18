@@ -118,6 +118,9 @@ appuyer sur F3 + T, ou relancer le jeu.
 | `SIMPLE` | La sphère sans shader, pour une carte graphique faible : ni éclairs, ni disparition par plaques |
 | `BLOCS` | Les blocs du mur, pour le débogage |
 
+Un impact fait onduler le dôme. Tout passe par `DomeImpacts.hit(level, position)`, côté serveur : les projectiles du jeu
+l'appellent déjà, pas encore les sorts MagicSpells (voir [Limites connues](#limites-connues)).
+
 ## Infiltration
 
 Un joueur caché l'est entièrement pour les autres : corps, ombre, armure, objets en main et pseudo. Un message lui dit
@@ -210,8 +213,9 @@ Elles demandent le niveau de permission 2 (opérateur).
 - **Évolutions du sensoriel :** le cahier des charges prévoit un prix en jetons et un palier, sans donner de valeurs. Un
   point suffit pour l'instant.
 - **Genjutsu, Médical :** on peut y investir des points, mais ils n'ont pas encore d'effet.
-- **Barrière et sorts MagicSpells :** un sort qui avance de plus d'un bloc par pas (`projectile-velocity` ×
-  `tick-interval` ÷ 20) peut sauter par-dessus le mur.
+- **Barrière et sorts MagicSpells :** un sort ne fait pas onduler le dôme, parce que Magic Bridge ne transmet pas ses
+  impacts. Un sort qui avance de plus d'un bloc par pas (`projectile-velocity` × `tick-interval` ÷ 20) peut sauter
+  par-dessus le mur.
 
 ## Ressources
 

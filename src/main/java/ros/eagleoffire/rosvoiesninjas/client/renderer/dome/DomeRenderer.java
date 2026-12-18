@@ -15,7 +15,6 @@ import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.block.ModBlocks;
 import ros.eagleoffire.rosvoiesninjas.client.ClientDomes;
 import ros.eagleoffire.rosvoiesninjas.config.ModClientConfigs;
-import ros.eagleoffire.rosvoiesninjas.dome.Dome;
 import ros.eagleoffire.rosvoiesninjas.config.ModClientConfigs.DomeStyle;
 
 import java.util.ArrayList;
@@ -61,12 +60,12 @@ public class DomeRenderer {
         Vec3 camera = event.getCamera().getPosition();
 
         List<DomeView> views = new ArrayList<>();
-        for (Dome dome : ClientDomes.get()) {
+        ClientDomes.get().forEach((dome, ripples) -> {
             if (now < dome.start() || now >= dome.end()
                     || dome.middle().distanceTo(camera) > renderDistance + dome.radius()
-                    || !event.getFrustum().isVisible(new AABB(dome.center()).inflate(dome.radius()))) continue;
-            views.add(DomeView.of(dome, now, camera));
-        }
+                    || !event.getFrustum().isVisible(new AABB(dome.center()).inflate(dome.radius()))) return;
+            views.add(DomeView.of(dome, ripples, now, camera));
+        });
         views.sort(Comparator.comparingDouble((DomeView view) -> view.middle().length()).reversed());
         return views;
     }

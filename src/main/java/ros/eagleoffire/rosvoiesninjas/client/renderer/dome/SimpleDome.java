@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 /**
  * Draws a dome with the render types of the game only, so that shader packs know what to do with it: a veil, brighter at
@@ -81,8 +82,9 @@ class SimpleDome {
         Vector3f position = position(direction);
         float facing = 1 - Math.abs(direction.dot(position)) / position.length();
         float edge = facing * facing * Mth.sqrt(facing);
-        Vector3f color = new Vector3f(tint).mul(0.75F + edge * 0.5F);
-        return corner(position, color, (0.1F + edge * 0.55F) * visibility(direction));
+        float ripple = ripples(direction);
+        Vector3f color = new Vector3f(tint).mul(0.75F + edge * 0.5F).fma(ripple * 0.3F, WHITE);
+        return corner(position, color, (0.1F + edge * 0.55F + ripple) * visibility(direction));
     }
 
     private void addEmblems(VertexConsumer consumer) {
@@ -122,5 +124,17 @@ class SimpleDome {
         float height = direction.y * 0.5F + 0.5F;
         float risen = view.rise() < 1 ? Mth.clamp((view.rise() - height) * 10, 0, 1) : 1;
         return risen * (1 - view.fade());
+    }
+
+    private float ripples(Vector3f direction) {
+        float total = 0;
+        for (Vector4f ripple : view.ripples()) {
+            float age = view.time() - ripple.w;
+            if (age < 0 || age > 1.6F) continue;
+            float angle = (float) Math.acos(Mth.clamp(direction.x * ripple.x + direction.y * ripple.y + direction.z * ripple.z, -1, 1));
+            double gap = Math.min(Math.abs(angle - age * 1.6F) / 0.18F, 1);
+            total += (float) (1 - Mth.smoothstep(gap)) * (1 - age / 1.6F) * 1.6F;
+        }
+        return total;
     }
 }

@@ -6,12 +6,15 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.Vec3;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
 import ros.eagleoffire.rosvoiesninjas.networking.ModMessages;
 import ros.eagleoffire.rosvoiesninjas.networking.packet.DomesS2CPacket;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The domes of a level. They are saved with it, and every player who is there receives them, to draw them: the blocks
@@ -36,6 +39,13 @@ public class Domes extends SavedData {
         known.domes.add(new Dome(dome.center(), dome.radius(), dome.rank(), older.start(), Math.max(older.end(), dome.end())));
         known.setDirty();
         level.players().forEach(Domes::sync);
+    }
+
+    /** The dome whose surface is the closest to this position, if there is one within this distance. */
+    static Optional<Dome> closest(ServerLevel level, Vec3 position, double distance) {
+        return of(level).domes.stream()
+                .filter(dome -> dome.distanceToSurface(position) <= distance)
+                .min(Comparator.comparingDouble(dome -> dome.distanceToSurface(position)));
     }
 
     /** Sends a player the domes of the level where they are. */

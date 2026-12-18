@@ -31,4 +31,8 @@ public record Dome(BlockPos center, int radius, SceauRank rank, long start, long
     public boolean isAt(BlockPos center, int radius) {
         return this.center.equals(center) && this.radius == radius;
     }
+
+    public double distanceToSurface(Vec3 position) {
+        return Math.abs(position.distanceTo(this.middle()) - radius);
+    }
 }

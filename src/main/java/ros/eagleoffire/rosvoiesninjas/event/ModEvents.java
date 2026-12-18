@@ -1,15 +1,18 @@
 package ros.eagleoffire.rosvoiesninjas.event;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -17,10 +20,13 @@ import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ros.eagleoffire.rosvoiesninjas.ROSVoiesNinjas;
+import ros.eagleoffire.rosvoiesninjas.block.ModBlocks;
 import ros.eagleoffire.rosvoiesninjas.commands.VoiesNinjasCommand;
+import ros.eagleoffire.rosvoiesninjas.dome.DomeImpacts;
 import ros.eagleoffire.rosvoiesninjas.dome.Domes;
 import ros.eagleoffire.rosvoiesninjas.entity.custom.SceauExplosifEntity;
 import ros.eagleoffire.rosvoiesninjas.items.SceauItem;
@@ -125,6 +131,15 @@ public class ModEvents {
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (event.getExplosion().getDirectSourceEntity() instanceof SceauExplosifEntity) {
             event.getAffectedEntities().clear();
+        }
+    }
+
+    /** Runs last: another mod can make the projectile go through. The spells of MagicSpells are not projectiles of the game. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onProjectileImpact(ProjectileImpactEvent event) {
+        if (event.getProjectile().level() instanceof ServerLevel level && event.getRayTraceResult() instanceof BlockHitResult hit
+                && level.getBlockState(hit.getBlockPos()).is(ModBlocks.DOME.get())) {
+            DomeImpacts.hit(level, hit.getLocation());
         }
     }
 
