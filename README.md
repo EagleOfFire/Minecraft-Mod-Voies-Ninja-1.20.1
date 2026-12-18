@@ -105,7 +105,7 @@ prise dans une explosion ou privée du bloc qui la porte, elle explose.
 
 ### Dôme de la barrière
 
-Le dôme est une sphère lisse, avec des emblèmes 結界 et un cercle de glyphes au sol. Il sort de
+Le dôme est une sphère lisse de la couleur du rang, avec des emblèmes 結界 et un cercle de glyphes au sol. Il sort de
 terre en 0,6 s et se dissout pendant la dernière 1,5 s. Ce qui arrête les joueurs et les projectiles, ce sont des blocs
 invisibles : tous ceux que la sphère traverse.
 
@@ -117,6 +117,8 @@ appuyer sur F3 + T, ou relancer le jeu.
 | `AUTO` | La sphère avec tous ses effets. Quand un pack de shaders d'Oculus est actif, la version `SIMPLE` la remplace |
 | `SIMPLE` | La sphère sans shader, pour une carte graphique faible : ni éclairs, ni disparition par plaques |
 | `BLOCS` | Les blocs du mur, pour le débogage |
+
+La section `couleurs` du même fichier donne la couleur de chaque rang.
 
 Un impact fait onduler le dôme. Tout passe par `DomeImpacts.hit(level, position)`, côté serveur : les projectiles du jeu
 l'appellent déjà, pas encore les sorts MagicSpells (voir [Limites connues](#limites-connues)).
